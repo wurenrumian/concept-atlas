@@ -1,6 +1,6 @@
 {
   "name": "dense-explain",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "description": "Portable dense-explanation skill and structured Markdown/MDX template",
   "type": "module",
   "bin": {
