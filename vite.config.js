@@ -4,6 +4,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import mdx from '@mdx-js/rollup';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import remarkGfm from 'remark-gfm';
 import { normalizeSkin, normalizeStyle } from './src/model/skins.js';
 
 const MIME_TYPES = {
@@ -289,7 +290,11 @@ export default defineConfig({
     {
       enforce: 'pre',
       ...mdx({
-        providerImportSource: null
+        providerImportSource: null,
+        // GitHub-flavored Markdown (tables, task lists, strikethrough,
+        // autolink literals, footnotes): plain .md documents converted by
+        // the CLI rely on these extensions rendering instead of showing raw.
+        remarkPlugins: [remarkGfm]
       })
     },
     react(),

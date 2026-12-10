@@ -3234,6 +3234,15 @@ html[data-carrier='scroll'] #root {
 .continuous-section.continuous-spacing-compact { --scroll-block-gap: 10px; --scroll-grid-gap: 10px; }
 .continuous-section.continuous-spacing-comfortable { --scroll-block-gap: 18px; --scroll-grid-gap: 16px; }
 .continuous-section.continuous-spacing-airy { --scroll-block-gap: 28px; --scroll-grid-gap: 24px; }
+
+/* Wide sections break out of the 880px reading column symmetrically so dense
+   horizontal blocks (full-width tables, matrices) get room without moving the
+   page axis. The margin keeps the wider box centred on the viewport and
+   collapses to flush when the viewport itself is the constraint. */
+.continuous-section-wide {
+  width: min(1240px, calc(100vw - 32px));
+  margin-left: max(calc(50% - 620px), calc(50% - (100vw - 32px) / 2));
+}
 .continuous-section > * { margin-top: 0; margin-bottom: 0; }
 
 .continuous-section > h2,
@@ -3485,6 +3494,95 @@ html[data-carrier='scroll'] #root {
 .continuous-prose {
   font-size: calc(var(--reading-base) * var(--reading-scale));
   line-height: var(--reading-line-height);
+}
+
+/* Plain-Markdown flow inside prose (converted .md documents and hand-written
+   prose alike): headings, lists, tables, code and quotes rendered from raw
+   Markdown elements need the same themed typography the components get.
+   Element selectors only, so the dead-class audit stays meaningful. */
+.continuous-prose > :first-child { margin-top: 0; }
+.continuous-prose > :last-child { margin-bottom: 0; }
+.continuous-prose p { margin: 0 0 1em; }
+.continuous-prose h3,
+.continuous-prose h4,
+.continuous-prose h5,
+.continuous-prose h6 {
+  margin: 1.5em 0 0.55em;
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  line-height: 1.35;
+}
+.continuous-prose h3 { font-size: calc(19px * var(--reading-scale)); }
+.continuous-prose h4 { font-size: calc(16px * var(--reading-scale)); }
+.continuous-prose h5 { font-size: calc(15px * var(--reading-scale)); }
+.continuous-prose h6 { font-size: calc(13px * var(--reading-scale)); color: var(--text-secondary); }
+.continuous-prose ul,
+.continuous-prose ol { margin: 0 0 1em; padding-left: 1.5em; }
+.continuous-prose li { margin: 0.3em 0; }
+.continuous-prose li::marker { color: var(--text-secondary); }
+.continuous-prose a { color: var(--text-accent); text-underline-offset: 2px; }
+.continuous-prose strong,
+.continuous-prose b { color: var(--text-primary); }
+.continuous-prose blockquote {
+  margin: 0 0 1em;
+  padding: 0.15em 0 0.15em 1em;
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-secondary);
+}
+.continuous-prose blockquote > :last-child { margin-bottom: 0; }
+.continuous-prose pre {
+  margin: 0 0 1em;
+  padding: 12px 14px;
+  overflow-x: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-2);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  line-height: 1.55;
+}
+.continuous-prose code {
+  font-family: var(--font-mono);
+}
+.continuous-prose :not(pre) > code {
+  padding: 0.08em 0.35em;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+.continuous-prose pre code { padding: 0; background: transparent; border: 0; font-size: 1em; }
+.continuous-prose table {
+  display: block;
+  width: 100%;
+  margin: 0 0 1em;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.88em;
+  line-height: 1.5;
+}
+.continuous-prose th,
+.continuous-prose td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+.continuous-prose thead th {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-medium);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+.continuous-prose hr { margin: 1.6em 0; border: 0; border-top: 1px solid var(--border-medium); }
+.continuous-prose img { max-width: 100%; height: auto; }
+.continuous-prose input[type='checkbox'] { margin-right: 0.35em; accent-color: var(--primary); }
+.continuous-prose del { color: var(--text-secondary); }
+.continuous-prose section[data-footnotes] {
+  margin-top: 1.5em;
+  padding-top: 1em;
+  border-top: 1px solid var(--border-medium);
+  font-size: 0.88em;
 }
 
 .continuous-header > div {

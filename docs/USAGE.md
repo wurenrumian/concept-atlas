@@ -1,17 +1,28 @@
 # Concept Atlas CLI 与开发指南
 
-Concept Atlas 的 CLI 直接编译单个 MDX 文件，不需要初始化项目、复制模板或维护 Vite 配置。内容编写规范见 [`FRAMEWORK.md`](./FRAMEWORK.md)。
+Concept Atlas 的 CLI 直接编译单个 MDX 或 Markdown 文件，不需要初始化项目、复制模板或维护 Vite 配置。内容编写规范见 [`FRAMEWORK.md`](./FRAMEWORK.md)。
 
 ## 1. 快速开始
 
 ```bash
 # 生成起稿；--mode 默认为 scroll
-npx concept-atlas-dense-explain create topic.mdx --mode atlas
+npx concept-atlas-dense-explain create article.mdx --mode scroll
 
 # 校验后再编译
-npx concept-atlas-dense-explain validate topic.mdx --mode atlas
-npx concept-atlas-dense-explain topic.mdx --mode atlas
+npx concept-atlas-dense-explain validate article.mdx --mode scroll
+npx concept-atlas-dense-explain article.mdx --mode scroll
 ```
+
+把现成的 Markdown 直接转成网页（结构化直转，只支持 `scroll` 外壳）：
+
+```bash
+npx concept-atlas-dense-explain notes.md
+npx concept-atlas-dense-explain notes.md --plain                        # 只保真排版，不做结构升级
+npx concept-atlas-dense-explain notes.md --emit-mdx notes.generated.mdx  # 同时留一份生成的 MDX
+npx concept-atlas-dense-explain validate notes.md                        # 校验生成的页面结构
+```
+
+直转在内存里把 `.md` 包成 `scroll` 外壳并走同一条校验/构建管线（临时同目录 `.mdx` 落盘后删除；`--emit-mdx` 可留底，单输入限定）。映射是确定性的形状升级，不达判据就回落正文：frontmatter 的 `title`/`summary` 与首个 H1 变成页眉，H2 变章节（纯文本表格所在章节会 `wide` 突破阅读柱），单元格为纯文本的表格升级为 `DataTable`、有序短列表变 `Flow`、任务列表变 `Checklist`、平行短列表变双列 `Definition` 卡片、引用块变 `Quote`、代码围栏变 `CodeBlock`、mermaid 围栏变 `<Mermaid>`、独立图片段变 `Figure`；其余块保真进入 `ScrollProse`。指向同目录 `.md` 的链接会改写为 `.html`。注意边界：原始 HTML 标签一律剥除只留文字（自动链接保留，`<img>` 标签与 `<key>` 这类占位符会被删除，`--plain` 也不例外）、HTML 注释删除、围栏外花括号转义、Setext 标题不识别、`$$` 公式与脚注由 GFM/正文排版呈现（公式不升 `<Math>`）。`--mode atlas` 不能用于 `.md` 输入。
 
 默认输出是输入文件同目录下的同名 `.html`。`create`、`guide` 和编译输出都会覆盖已有文件；需要保留旧文件时先换一个输出路径。
 
@@ -35,9 +46,11 @@ npx concept-atlas-dense-explain guide --mode scroll -o scroll-guide.mdx
 | --- | --- |
 | `create <file.mdx>` | 生成起稿骨架 |
 | `guide` | 输出可编译的组件示例 |
-| `validate <file.mdx>` | 校验结构，不生成 HTML |
-| `<file.mdx>...` | 校验并编译一个或多个文件 |
-| `--mode atlas\|scroll` | 指定外壳；`create` / `guide` 默认 `scroll`，`validate` / 编译省略时自动识别 |
+| `validate <file.mdx\|file.md>` | 校验结构，不生成 HTML；`.md` 校验的是直转生成的页面 |
+| `<file.mdx\|file.md>...` | 校验并编译一个或多个文件；`.md` 只出 `scroll` |
+| `--mode atlas\|scroll` | 指定外壳；`create` / `guide` 默认 `scroll`，`validate` / 编译省略时自动识别。`atlas` 已弃用（见下方说明），计划 5.0 移除 |
+| `--plain` | `.md` 直转只保真排版，不做表格/列表等结构升级 |
+| `--emit-mdx <file>` | 单输入时把生成的 MDX 写到指定路径（`.mdx` 输入即原样复制） |
 | `-o <path>` | 输出文件；多输入时是输出目录 |
 | `--strict` | 把结构警告升级为错误 |
 | `--json` | 机器可读输出；批量模式返回数组 |
@@ -54,10 +67,15 @@ npx concept-atlas-dense-explain guide --mode scroll -o scroll-guide.mdx
 校验示例：
 
 ```bash
-npx concept-atlas-dense-explain validate topic.mdx --mode atlas
-npx concept-atlas-dense-explain validate topic.mdx --mode atlas --json
-npx concept-atlas-dense-explain validate topic.mdx --mode atlas --strict
+npx concept-atlas-dense-explain validate article.mdx --mode scroll
+npx concept-atlas-dense-explain validate article.mdx --mode scroll --json
+npx concept-atlas-dense-explain validate article.mdx --mode scroll --strict
+npx concept-atlas-dense-explain validate notes.md --mode scroll
 ```
+
+### atlas 外壳弃用（计划 5.0 移除）
+
+`atlas`（`ExplainPage`/`ConceptGraph`）已弃用：新文档只用 `scroll`。从本版本起，校验/构建命中 atlas 外壳会给出 `ATLAS_DEPRECATED` 警告（`--strict` 会把它升级为错误），`create`/`guide --mode atlas` 会打印弃用提示。存量 atlas 文件在本版本仍可正常构建；计划在 5.0 移除 atlas 外壳与渲染层，届时存量文件请提前迁移：`ExplainPage`/`ConceptGraph` 平铺为 `ScrollDocument`/`ScrollSection`，`ConceptNode` 按文档顺序展开为章节，其内层的共享组件（`Definition`、`Flow`、`DataTable` 等）可原样保留。
 
 ### 批量编译
 

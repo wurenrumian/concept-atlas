@@ -24,6 +24,7 @@
 
 | 代码 | 含义 | 处理方式 |
 | --- | --- | --- |
+| `ATLAS_DEPRECATED` | atlas 外壳已弃用，将在 5.0 移除。 | 新文档改用 `scroll` 外壳；存量 atlas 文件在 5.0 移除前迁移（见项目 USAGE 的 atlas 弃用说明）。 |
 | `NODE_MISSING_SUMMARY` | 节点没有一句话摘要。 | 添加 `summary`；在 atlas 中，仅包含字符串的 `Overview` 可以提供该摘要。 |
 | `NODE_NO_CORE_CONTENT` | 节点仅重复元数据或导航。 | 添加定义、机制、证据、示例、模型或边界内容；若它只是空壳，则合并该节点。 |
 | `NO_ROOT_LEVEL` | atlas 没有 `L0` 根节点。 | 只将一个根节点标记为 `level="L0"`；`--strict` 会将此警告升级为错误。 |

@@ -20,11 +20,17 @@ const rootNode = `    <ConceptNode id="root" title="根" level="L0" summary="根
       <Definition>定义。</Definition>
     </ConceptNode>`;
 
-test('a valid atlas document has no diagnostics', () => {
+test('a valid atlas document only warns about the deprecation', () => {
   const result = validateMdxSource(atlas(rootNode));
   assert.equal(result.carrier, 'atlas');
-  assert.deepEqual(result.diagnostics, []);
+  assert.deepEqual(errorsOf(result), []);
+  assert.deepEqual(warningsOf(result), ['ATLAS_DEPRECATED']);
   assert.equal(result.stats.nodes, 1);
+});
+
+test('scroll documents do not warn about the atlas deprecation', () => {
+  const source = `<ScrollDocument>\n  <ScrollHeader title="T">intro</ScrollHeader>\n  <ScrollSection title="A"><ScrollProse>p</ScrollProse></ScrollSection>\n</ScrollDocument>`;
+  assert.ok(!warningsOf(validateMdxSource(source)).includes('ATLAS_DEPRECATED'));
 });
 
 test('a valid scroll document has no diagnostics', () => {
@@ -250,7 +256,7 @@ test('node kind is validated against the registry', () => {
       <Definition>定义。</Definition>
     </ConceptNode>`)
   );
-  assert.deepEqual(warningsOf(valid), []);
+  assert.deepEqual(warningsOf(valid), ['ATLAS_DEPRECATED']);
 
   const invalid = validateMdxSource(
     atlas(`    <ConceptNode id="root" title="根" level="L0" kind="bogus" summary="根">

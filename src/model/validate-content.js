@@ -642,6 +642,15 @@ export function validateMdxSource(source, options = {}) {
       carrier
     );
   }
+  if (carrier === 'atlas') {
+    add(
+      'warning',
+      'ATLAS_DEPRECATED',
+      'atlas 外壳已弃用，将在 5.0 移除；新文档请用 scroll，存量 atlas 文件请在此之前迁移',
+      usedComponents.get('ExplainPage') ?? usedComponents.get('ConceptGraph') ?? 0,
+      'atlas'
+    );
+  }
 
   for (const node of nodes) {
     if (!node.id) {

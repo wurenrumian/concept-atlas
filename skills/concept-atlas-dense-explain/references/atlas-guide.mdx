@@ -3,6 +3,7 @@
   <ConceptGraph root="showroom">
     <ConceptNode id="showroom" title="组件展厅：每个组件只承担一种表达职责" level="L0" input="知识内容与结构意图" output="可导航的概念页面与关系图" summary="组件不是装饰卡片，而是把定义、证据、模型、关系和布局分别交给最合适的语义工具。">
       <Overview>本页专门展示框架能力。点击左侧或下方节点逐组查看组件效果，再切换右下角关系图观察它们如何组织成一套知识系统。</Overview>
+      <Callout type="warn" title="atlas 外壳已弃用，计划 5.0 移除">本指南仅供存量 atlas 文件维护，校验与构建会报 `ATLAS_DEPRECATED` 警告。新文档请使用 scroll 外壳（见同目录 scroll-guide）；现成的 Markdown 可用 CLI 结构化直转。存量文件请在 5.0 移除前迁移到 scroll（节点平铺为章节，内层共享组件可原样保留）。</Callout>
       <Definition>Concept Atlas 将 MDX 组件分为知识结构、内容语义、验证判断、经典模型、展示布局、关系可视化和扩展能力七个家族。</Definition>
       <Input>主题、关键元素、证据、关系和布局意图。</Input>
       <Output>节点探索页、全局关系图、可缩放 Mermaid 图、公式与图表以及可复用的模型表达。</Output>

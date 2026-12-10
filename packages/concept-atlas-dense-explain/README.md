@@ -6,8 +6,8 @@ render a "dense explainer" without hand-writing any layout.
 
 Two page shells share one component library:
 
-- `atlas` — concept graph with node navigation (`ExplainPage` → `ConceptGraph` → `ConceptNode`)
-- `scroll` — continuous document with an auto-built table of contents
+- `scroll` — continuous document with an auto-built table of contents (the default and recommended shell for new documents)
+- `atlas` — concept graph with node navigation (`ExplainPage` → `ConceptGraph` → `ConceptNode`); deprecated, planned for removal in 5.0, kept only for existing files
 
 ## CLI
 
@@ -17,13 +17,16 @@ npx concept-atlas-dense-explain guide --mode atlas -o atlas-guide.mdx
 npx concept-atlas-dense-explain guide --mode scroll -o scroll-guide.mdx
 
 # Scaffold a document skeleton
-npx concept-atlas-dense-explain create topic.mdx --mode atlas
+npx concept-atlas-dense-explain create article.mdx --mode scroll
 
 # Validate structure before building
-npx concept-atlas-dense-explain validate topic.mdx --mode atlas
+npx concept-atlas-dense-explain validate article.mdx --mode scroll
 
 # Compile to a standalone HTML file beside the MDX
-npx concept-atlas-dense-explain topic.mdx --mode atlas
+npx concept-atlas-dense-explain article.mdx --mode scroll
+
+# Convert an existing Markdown file directly (structured, scroll only)
+npx concept-atlas-dense-explain notes.md
 ```
 
 Existing outputs are overwritten, and `guide` also overwrites `assets/` beside
@@ -32,6 +35,14 @@ its output. `--force` is accepted for compatibility and is a no-op. `create` and
 `--mode` is omitted. Use `-o` to choose the output path (a directory when passing
 several inputs). Validation errors abort the build; `--no-validate` forces a
 knowingly broken build.
+
+`.md` inputs are converted in memory to a structured `scroll` page (headings
+become sections; unambiguous blocks — plain-text tables, ordered steps, task
+lists, code fences — become dense components; everything else stays faithful
+prose) and built through the same pipeline. `--plain` skips the structured
+upgrades; `--emit-mdx <file>` also writes the generated MDX. The `atlas` shell
+is deprecated and planned for removal in 5.0; new documents should use
+`scroll`.
 
 Mermaid-syntax diagrams are rendered by Pele, which ships inline: diagrams need
 no chart CDN, and a document without `<Mermaid>` drops the renderer entirely.

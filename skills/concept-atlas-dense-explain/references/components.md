@@ -35,15 +35,15 @@
 
 | 组件 | Props |
 | --- | --- |
-| `ExplainPage` | `id`, `title`, `summary`, `layout` = `editorial`, `density` = `reading`, `children` — `layout` / `density` 是预留的数据属性，目前没有视觉或模型效果（reserved data attributes with no current visual or model effect）；若 `title` 必须成为浏览器标签页标题，请使用静态字符串 |
-| `ConceptGraph` | `root`, `children` — `root` 可选；省略时会推断根节点并发出警告 |
-| `ConceptNode` | `id`, `title`, `level` = `L2` (`L0`–`L4`), `parent` = `null`, `summary`, `kind`, `input`, `output`, `children` — `summary`/`kind`/`input`/`output` 由 atlas 语义模型读取 |
-| `ConceptRef` | `id` |
-| `Children` | `children` — 一组 `ConceptRef` |
-| `Relation` | `from`, `to`, `type` = `depends-on`, `label`, `description`, `children` |
+| `ExplainPage` | `id`, `title`, `summary`, `layout` = `editorial`, `density` = `reading`, `children` — `layout` / `density` 是预留的数据属性，目前没有视觉或模型效果（reserved data attributes with no current visual or model effect）；若 `title` 必须成为浏览器标签页标题，请使用静态字符串；atlas 已弃用，计划 5.0 移除，仅存量文件使用 |
+| `ConceptGraph` | `root`, `children` — `root` 可选；省略时会推断根节点并发出警告；atlas 已弃用，计划 5.0 移除 |
+| `ConceptNode` | `id`, `title`, `level` = `L2` (`L0`–`L4`), `parent` = `null`, `summary`, `kind`, `input`, `output`, `children` — `summary`/`kind`/`input`/`output` 由 atlas 语义模型读取；atlas 已弃用，计划 5.0 移除 |
+| `ConceptRef` | `id` — atlas 已弃用，计划 5.0 移除 |
+| `Children` | `children` — 一组 `ConceptRef`；atlas 已弃用，计划 5.0 移除 |
+| `Relation` | `from`, `to`, `type` = `depends-on`, `label`, `description`, `children` — atlas 已弃用，计划 5.0 移除 |
 | `ScrollDocument` | `spacing` = `comfortable` (`compact`\|`comfortable`\|`airy`), `fontSize` = `normal` (`compact`\|`normal`\|`large`\|`xlarge`), `scale`, `lineHeight`, `toc` = `true`, `progress` = `true`, `children` |
 | `ScrollHeader` | `label` = `连续阅读`, `title`, `children` |
-| `ScrollSection` | `title`, `id`, `wide` = `false`, `spacing` = `inherit`, `children` — `wide` 是预留属性，目前不会增加额外宽度 |
+| `ScrollSection` | `title`, `id`, `wide` = `false`, `spacing` = `inherit`, `children` — `wide` 让章节对称突破 880px 阅读柱（最宽 1240px），适合整宽表格与矩阵；Markdown 直转生成的纯文本表格章节自动带 wide |
 | `ScrollProse`, `ScrollPair`, `Columns` | `children` |
 | `ScrollGrid` | `columns` = `3` (`2`\|`3`\|`4`), `children` |
 | `ScrollToc` | `items` = `[]`, `activeId` = `null`, `title` = `目录`, `onNavigate` — 内部页面外壳组件；少于两项时不渲染任何内容 |

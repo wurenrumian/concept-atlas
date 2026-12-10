@@ -20,6 +20,7 @@ import {
   detectFeatures,
   extractPageTitle
 } from '../template/src/model/validate-content.js';
+import { convertMarkdownToScroll } from '../template/src/model/convert-markdown.js';
 import {
   SKINS,
   normalizeSkin,
@@ -35,17 +36,25 @@ let buildCounter = 0;
 function usage() {
   console.log('Usage:');
   console.log(
-    '  npx concept-atlas-dense-explain <input.mdx>... [--mode atlas|scroll] [--skin <id>] [--default-mode dark|light|system] [--style <id>] [-o output.html|dir] [--concurrency N] [--inline-assets] [--json] [--no-validate]'
+    '  npx concept-atlas-dense-explain <input.mdx|input.md>... [--mode atlas|scroll] [--skin <id>] [--default-mode dark|light|system] [--style <id>] [-o output.html|dir] [--concurrency N] [--plain] [--emit-mdx <file>] [--inline-assets] [--json] [--no-validate]'
   );
-  console.log('  npx concept-atlas-dense-explain render <input.mdx>... [-o output.html|dir]');
   console.log(
-    '  npx concept-atlas-dense-explain validate <input.mdx> [--mode atlas|scroll] [--strict] [--json]'
+    '  npx concept-atlas-dense-explain render <input.mdx|input.md>... [-o output.html|dir]'
+  );
+  console.log(
+    '  npx concept-atlas-dense-explain validate <input.mdx|input.md> [--mode atlas|scroll] [--strict] [--json]'
   );
   console.log('  npx concept-atlas-dense-explain create <output.mdx> [--mode atlas|scroll]');
   console.log('  npx concept-atlas-dense-explain guide [--mode atlas|scroll] [-o output.mdx]');
   console.log('');
   console.log(
     '  create/guide default to scroll; validate/build detect the MDX shell when --mode is omitted. Existing outputs are overwritten; guide also overwrites assets/ beside its output. --force is a compatibility no-op.'
+  );
+  console.log(
+    '  .md inputs are converted in memory to a structured scroll page (headings become sections; unambiguous blocks become dense components) and built through the same pipeline. --mode atlas cannot take .md inputs. --plain skips the structured upgrades; --emit-mdx <file> (single input) also writes the generated MDX for inspection.'
+  );
+  console.log(
+    '  The atlas shell is deprecated and will be removed in 5.0; new documents should use scroll.'
   );
   console.log('  --help shows this text; --version prints the package version.');
   console.log(
@@ -101,12 +110,14 @@ const VALUE_FLAGS = new Set([
   '--concurrency',
   '--skin',
   '--default-mode',
-  '--style'
+  '--style',
+  '--emit-mdx'
 ]);
 const BOOLEAN_FLAGS = new Set([
   '--force',
   '--json',
   '--strict',
+  '--plain',
   '--no-validate',
   '--link-assets',
   '--inline-assets',
@@ -164,7 +175,7 @@ function extractCommand(argv) {
  * per-target file names come from the inputs.
  */
 function resolveOutputs(inputs, explicit) {
-  const defaults = inputs.map(input => input.replace(/\.mdx$/i, '.html'));
+  const defaults = inputs.map(input => input.replace(/\.(mdx|md)$/i, '.html'));
   if (!explicit) return defaults;
   const target = path.resolve(explicit);
   if (inputs.length === 1) return [target];
@@ -236,6 +247,10 @@ if (command === 'help') {
 if (command === 'guide') {
   const mode = flagValue(args, ['--mode']) || 'scroll';
   if (!['atlas', 'scroll'].includes(mode)) fail(`Unknown mode: ${mode}`);
+  if (mode === 'atlas')
+    console.error(
+      'Notice: the atlas shell is deprecated and will be removed in 5.0; new documents should use scroll.'
+    );
   const output = path.resolve(
     flagValue(args, ['-o', '--output']) || `concept-atlas-${mode}-guide.mdx`
   );
@@ -268,6 +283,10 @@ if (command === 'create' || command === 'new') {
     usage();
     process.exit(1);
   }
+  if (mode === 'atlas')
+    console.error(
+      'Notice: the atlas shell is deprecated and will be removed in 5.0; new documents should use scroll.'
+    );
   await mkdir(path.dirname(output), { recursive: true });
   const template =
     mode === 'atlas'
@@ -336,6 +355,8 @@ const strict = parsed.flags.has('--strict');
 const skipValidate = parsed.flags.has('--no-validate');
 const linkAssets = parsed.flags.has('--link-assets');
 const inlineAssets = parsed.flags.has('--inline-assets');
+const plain = parsed.flags.has('--plain');
+const emitMdx = parsed.values.get('--emit-mdx') || null;
 if (linkAssets && inlineAssets) {
   fail('--link-assets and --inline-assets are mutually exclusive (linking is the default).');
 }
@@ -369,10 +390,21 @@ if (parsed.values.has('--style')) {
 
 if (command === 'validate') {
   const target = parsed.positional[0] ? path.resolve(parsed.positional[0]) : null;
-  if (!target || path.extname(target).toLowerCase() !== '.mdx' || !(await exists(target))) {
-    fail('Provide an existing .mdx file to validate.');
+  const ext = target ? path.extname(target).toLowerCase() : '';
+  if (!target || !['.mdx', '.md'].includes(ext) || !(await exists(target))) {
+    fail('Provide an existing .mdx or .md file to validate.');
   }
-  const source = await readFile(target, 'utf8');
+  if (ext === '.md' && modeFlag === 'atlas') {
+    fail('.md inputs convert to the scroll shell only; omit --mode or pass --mode scroll.');
+  }
+  const rawSource = await readFile(target, 'utf8');
+  const source =
+    ext === '.md'
+      ? convertMarkdownToScroll(rawSource, {
+          fallbackTitle: path.parse(target).name,
+          plain
+        })
+      : rawSource;
   const result = printDiagnostics(
     source,
     {
@@ -396,21 +428,42 @@ const positional =
 const inputs = positional.map(entry => path.resolve(entry));
 
 if (!inputs.length) {
-  console.error('Provide at least one existing .mdx input file.');
+  console.error('Provide at least one existing .mdx or .md input file.');
   usage();
   process.exit(1);
 }
 for (const input of inputs) {
-  if (path.extname(input).toLowerCase() !== '.mdx' || !(await exists(input))) {
-    console.error(`Not an existing .mdx input: ${input}`);
+  if (!['.mdx', '.md'].includes(path.extname(input).toLowerCase()) || !(await exists(input))) {
+    console.error(`Not an existing .mdx or .md input: ${input}`);
     process.exit(1);
   }
+}
+if (modeFlag === 'atlas' && inputs.some(input => path.extname(input).toLowerCase() === '.md')) {
+  fail('.md inputs convert to the scroll shell only; omit --mode or pass --mode scroll.');
+}
+if (emitMdx && inputs.length > 1) {
+  fail('--emit-mdx writes one generated MDX file; it takes a single input.');
 }
 
 const outputs = resolveOutputs(inputs, parsed.values.get('-o') || parsed.values.get('--output'));
 
 const multi = inputs.length > 1;
-const sources = await Promise.all(inputs.map(input => readFile(input, 'utf8')));
+// .md inputs become scroll MDX in memory; buildOne materializes that source
+// as a temporary .mdx beside the input so relative assets resolve unchanged.
+const sources = await Promise.all(
+  inputs.map(async input => {
+    const raw = await readFile(input, 'utf8');
+    return path.extname(input).toLowerCase() === '.md'
+      ? convertMarkdownToScroll(raw, { fallbackTitle: path.parse(input).name, plain })
+      : raw;
+  })
+);
+if (emitMdx) {
+  const emitTarget = path.resolve(emitMdx);
+  await mkdir(path.dirname(emitTarget), { recursive: true });
+  await writeFile(emitTarget, sources[0], 'utf8');
+  console.log(`Wrote generated MDX: ${emitTarget}`);
+}
 
 // Validate every document before building any of them: a batch should fail as a
 // batch rather than leaving half the targets rendered.
@@ -446,7 +499,8 @@ if (errorCount && !skipValidate) {
 }
 
 const jobs = inputs.map((input, index) => {
-  const mode = modeFlag || validations[index].carrier;
+  const isMarkdown = path.extname(input).toLowerCase() === '.md';
+  const mode = isMarkdown ? 'scroll' : modeFlag || validations[index].carrier;
   if (!mode || !['atlas', 'scroll'].includes(mode)) {
     console.error(
       `Could not detect the MDX carrier for ${input}; choose --mode atlas or --mode scroll.`
@@ -468,6 +522,9 @@ const jobs = inputs.map((input, index) => {
     input,
     output: outputs[index],
     mode,
+    // Converted .md jobs carry their generated MDX text; buildOne writes it
+    // to a temporary .mdx beside the input and removes it afterwards.
+    sourceText: isMarkdown ? sources[index] : null,
     title: extractPageTitle(sources[index]),
     features: detectFeatures(sources[index]),
     inlineAssets
@@ -493,7 +550,7 @@ if (failures.length) {
 }
 
 async function buildOne(job) {
-  const { input, output, mode, title, features, inlineAssets: inline } = job;
+  const { input, output, mode, title, features, inlineAssets: inline, sourceText } = job;
   const templateEntry = mode === 'atlas' ? 'index.html' : 'scroll.html';
   // Each build gets its own scratch outDir: the template always writes
   // `index.html`/`scroll.html`, so concurrent builds sharing a directory would
@@ -511,11 +568,21 @@ async function buildOne(job) {
   if (skinFlag) define.__ATLAS_DEFAULT_SKIN__ = JSON.stringify(skinFlag);
   if (defaultModeFlag) define.__ATLAS_DEFAULT_MODE__ = JSON.stringify(defaultModeFlag);
   if (styleFlag) define.__ATLAS_DEFAULT_STYLE__ = JSON.stringify(styleFlag);
+  // Converted .md jobs build from a temporary .mdx written beside the input
+  // (same directory keeps relative asset paths valid); it is removed below.
+  let tempContent = null;
+  if (sourceText !== null && sourceText !== undefined) {
+    tempContent = path.join(
+      path.dirname(input),
+      `.concept-atlas-${process.pid}-${(buildCounter += 1)}.tmp.mdx`
+    );
+    await writeFile(tempContent, sourceText, 'utf8');
+  }
   try {
     await build({
       root: templateRoot,
       configFile: path.join(templateRoot, 'vite.config.js'),
-      resolve: { alias: { '@concept-atlas/content': input } },
+      resolve: { alias: { '@concept-atlas/content': tempContent || input } },
       define,
       build: {
         outDir: scratch,
@@ -556,6 +623,7 @@ async function buildOne(job) {
     return { ok: false, input, output, error };
   } finally {
     await rm(scratch, { recursive: true, force: true });
+    if (tempContent) await rm(tempContent, { force: true });
   }
 }
 

@@ -6,19 +6,21 @@ Concept Atlas 用语义化 MDX 描述知识结构、证据和关系，再把它�
 
 ## 1. 先选页面外壳
 
-`atlas` 和 `scroll` 共享同一套内容组件，区别只在阅读路径。
+`atlas` 和 `scroll` 共享同一套内容组件，区别只在阅读路径。`scroll` 是新建文档的默认且唯一推荐外壳；`atlas` 已弃用，计划在 5.0 移除（校验会给出 `ATLAS_DEPRECATED` 警告），仅存量文件保留兼容。
 
 | 读者任务 | 外壳 | 必要结构 |
 | --- | --- | --- |
-| 探索概念、比较分支、追踪关系 | `atlas` | `ExplainPage` → `ConceptGraph` → `ConceptNode` |
-| 顺序阅读论证、教程、过程或报告 | `scroll` | `ScrollDocument` → `ScrollHeader` + `ScrollSection` |
+| 顺序阅读论证、教程、过程或报告（默认） | `scroll` | `ScrollDocument` → `ScrollHeader` + `ScrollSection` |
+| 探索概念、比较分支、追踪关系（已弃用，仅存量） | `atlas` | `ExplainPage` → `ConceptGraph` → `ConceptNode` |
 | 已有 MDX | 保持当前外壳 | 只在用户要求时转换外层结构 |
 
 一个文件只能使用一种外壳。切换外壳时转换外层结构，不重写内部语义组件。
 
-## 2. Atlas：概念树与关系
+现成的 Markdown 文档不必先手写成 MDX：CLI 的结构化直转（见 [`USAGE.md`](./USAGE.md)）会按标题与块形状生成 `scroll` 页面，形状不确定的块保真回落正文。
 
-Atlas 用概念树组织下钻路径，用 `Relation` 表达跨分支关系。
+## 2. Atlas：概念树与关系（已弃用，存量参考）
+
+Atlas 用概念树组织下钻路径，用 `Relation` 表达跨分支关系。本节仅供存量文件维护；新文档不要再新建 atlas 页面，计划在 5.0 移除外壳与渲染层，存量文件应在此之前迁移到 `scroll`。
 
 ```mdx
 <ExplainPage
@@ -229,8 +231,8 @@ MDX 会把子内容里的 `{}` 当作表达式。含花括号的 LaTeX 必须走
 代码作为字符串传入，多行代码使用模板字符串，避免 MDX 解析花括号：
 
 ```mdx
-<CodeBlock language="bash" title="校验与构建" lineNumbers>{`npx concept-atlas-dense-explain validate topic.mdx --mode atlas
-npx concept-atlas-dense-explain topic.mdx --mode atlas`}</CodeBlock>
+<CodeBlock language="bash" title="校验与构建" lineNumbers>{`npx concept-atlas-dense-explain validate article.mdx --mode scroll
+npx concept-atlas-dense-explain article.mdx --mode scroll`}</CodeBlock>
 ```
 
 `Implementation` 用于节点内的实现语义；`CodeBlock` 是通用代码块。

@@ -14,7 +14,8 @@
 - **语义优先**：内容只描述概念、层级、证据和关系，默认不直接编写 CSS、坐标或 SVG；只有用户明确要求手工布局时才使用自由定位 prop。
 - **概念缩放**：通过 `L0`–`L4` 组织从全局概览、主要阶段、局部机制到实现细节和边界反例的认知路径。
 - **知识类型**：节点可用可选的 `kind`（`system`/`stage`/`mechanism`/`artifact`/`failure`/`tool`/`boundary`/`decision`）标注知识角色，与层级正交；知识网络页可按类型筛选，校验器可对机制与故障节点执行可选契约。
-- **两种页面模式**：`atlas` 适合概念导航与关系图谱；`scroll` 适合连续阅读的长文档。
+- **两种页面模式**：`scroll` 是默认且唯一推荐的新文档外壳，适合连续阅读的长文档；`atlas`（概念图谱）已弃用，将在 5.0 移除，仅存量文件继续可用。
+- **Markdown 直转**：现成的 `.md` 文件一条命令即可结构化直转为 `scroll` HTML——标题变章节、纯文本表格变整宽表、有序列表变步骤条等形状确定的块自动升级为组件，其余块保真排版；加 `--plain` 只保真不升级。
 - **共享信息组件**：支持 `CodeBlock`（代码、命令与伪代码）、`Insight`、`Flow`、`FrameworkModel`、`MatrixModel`、`Mermaid`、`RelationMap`、`NoteGrid`、`Callout`、`Details`、`Quote`（引用块）、`Columns`、`Grid`、`Stack`、`Tabs`、`CodeTabs`（多段代码切换）、`AnnotatedCode`（行标注代码）、`PropertyList`（规格表）、`TreeView`（层级树）和 `Checklist`（验证清单）等组件。
 - **学习闭环与溯源**：`LearningObjectives`/`KeyQuestion` 开场，`WorkedExample`/`Step` 逐步推演，`Quiz` 即时自测，`KeyTakeaways` 收束；`Source`/`Confidence` 标注来源类型与置信度，`Term` 提供行内术语释义。
 - **数据与行为模型**：`DataTable`（中立表格）、`Metric`（头条数字）、`StateMachine`（状态迁移）、`DecisionTree`（分支决策）、`FeedbackLoop`（反馈回路）和 `CodeDiff`（改动对比）。
@@ -56,11 +57,13 @@ npx concept-atlas-dense-explain create topic.mdx --mode atlas
 npx concept-atlas-dense-explain create article.mdx --mode scroll
 
 # 构建前校验内容结构（--json 输出机器可读结果，--strict 提升警告）
-npx concept-atlas-dense-explain validate topic.mdx --mode atlas
+npx concept-atlas-dense-explain validate article.mdx --mode scroll
 
 # 编译为同目录下的独立 HTML（--skin/--default-mode/--style 可烘焙默认外观）
-npx concept-atlas-dense-explain topic.mdx --mode atlas
 npx concept-atlas-dense-explain article.mdx --mode scroll --skin ember --default-mode light --style manuscript
+
+# 现成的 Markdown 直接转（结构化直转，只出 scroll；--plain 只保真排版）
+npx concept-atlas-dense-explain notes.md
 
 # 图表（<Mermaid>）由 Pele 内联渲染，不依赖图表 CDN；图片默认外链，需要时全部内联（单张图也可用 inline prop 覆盖）
 npx concept-atlas-dense-explain article.mdx --mode scroll --inline-assets
@@ -70,9 +73,9 @@ npx concept-atlas-dense-explain article.mdx --mode scroll --inline-assets
 
 ## 两种页面模式
 
-### `atlas`
+### `atlas`（已弃用，计划 5.0 移除）
 
-以 `ExplainPage`、`ConceptGraph`、`ConceptNode`、`Children`、`ConceptRef` 和 `Relation` 构成概念图谱。适合读者需要在概念之间跳转、查看上下文和理解跨分支关系的主题。
+以 `ExplainPage`、`ConceptGraph`、`ConceptNode`、`Children`、`ConceptRef` 和 `Relation` 构成概念图谱。适合读者需要在概念之间跳转、查看上下文和理解跨分支关系的主题。**该外壳已弃用**：校验与构建会给出 `ATLAS_DEPRECATED` 警告，`create`/`guide --mode atlas` 会打印弃用提示，计划在 5.0 移除外壳与渲染层；存量文件请在此之前迁移到 `scroll`（节点平铺为章节，内层共享组件可原样保留）。新建文档不要选 `atlas`。
 
 ### `scroll`
 
@@ -118,7 +121,7 @@ CLI 的 `create` 与 `guide` 默认使用 `scroll` 外壳（`--mode` 缺省即 `
 
 - 保持 MDX 语义化，让 agent 或作者专注于知识内容。
 - 每个重要概念提供清晰的主张式标题、一句话摘要、证据或机制说明。
-- 为 `atlas` 提供一个 `L0` 根节点；按需增加 `L1` 分支和 `Children`/`ConceptRef`，确有跨分支关系时再添加带标签的 `Relation`。
+- 存量 `atlas` 文件：为其提供一个 `L0` 根节点，按需增加 `L1` 分支和 `Children`/`ConceptRef`；新文档直接用 `scroll`，不要新建 `atlas`。
 - 为 `scroll` 使用对应的文档外壳，并通过 `spacing="compact|comfortable|airy"` 调整整体节奏。
 - 使用组件文档规定的数据结构，例如 `Flow.steps`、`Timeline.events`、表格行和模型数据。
 

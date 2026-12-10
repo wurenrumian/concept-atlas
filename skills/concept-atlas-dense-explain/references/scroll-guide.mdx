@@ -82,7 +82,7 @@ npm run dev`}</CodeBlock>
     </Confidence>
   </ScrollSection>
 
-  <ScrollSection title="中立数据与行为模型">
+  <ScrollSection title="中立数据与行为模型" wide>
     <ScrollProse>DataTable 承载没有比较立场的数据，Metric 给出头条数字，StateMachine、DecisionTree 和 FeedbackLoop 表达状态、分支与回路这三种 Flow 覆盖不了的结构。</ScrollProse>
     <DataTable title="三种异常对比" caption="同一现象可能来自不同层次，先分类再定位。" headers={['异常', '触发条件', '典型信号']} rows={[['缺页', '访问未驻留页', '可恢复'], ['段错误', '非法地址访问', 'SIGSEGV'], ['除零', '整数除以零', 'SIGFPE']]} />
     <ScrollGrid columns="3">
@@ -188,6 +188,23 @@ npm run dev`}</CodeBlock>
     <CodeTabs title="同一逻辑的两种写法" items={[{label:'JavaScript',language:'javascript',code:'const sum = ns.reduce((a, n) => a + n, 0);'},{label:'Rust',language:'rust',code:'let sum: i64 = ns.iter().sum();'}]} />
     <AnnotatedCode language="bash" title="定位动态链接问题" code={`ldd app
 readelf -d app | head`} notes={[{line:1,text:'列出动态依赖，缺失项会显示 not found'},{line:2,text:'确认 .dynamic 段与 SONAME'}]} />
+  </ScrollSection>
+
+  <ScrollSection title="附录：Markdown 直转生成的页面" wide>
+    <ScrollProse>现成的 `.md` 文件无需先手写成语义化 MDX：CLI 的结构化直转会按标题与块形状生成本节这样的页面——H2 变章节、纯文本表格变整宽 `DataTable`（章节自动 `wide` 突破阅读柱）、有序短列表变 `Flow`、任务列表变 `Checklist`、平行短列表变双列卡片、引用块变 `Quote`、代码与 mermaid 围栏变 `CodeBlock` 与 `<Mermaid>`。形状不确定的块保真回落正文。`npx concept-atlas-dense-explain notes.md` 即为本页同款管线，`--plain` 只关掉结构升级。</ScrollProse>
+    <DataTable title="直转示例：发布构建耗时" caption="纯文本单元格的表格升级为整宽 DataTable。" headers={['步骤', '命令', '典型耗时']} rows={[['校验', 'validate', '约 0.1s'], ['构建', 'build', '约 15s'], ['内联资源', '--inline-assets', '随图片体积']]} />
+    <Flow title="直转流水线" steps={[{title:'解析标题',description:'frontmatter 与 H1 定页眉，H2 定章节'},{title:'块级升级',description:'表格、列表、围栏按形状判据变组件'},{title:'保真回落',description:'其余块原样进正文排版'},{title:'校验构建',description:'生成页走同一条校验与单文件构建'}]} />
+    <ScrollGrid columns="2">
+      <Definition>**平行短列表 → 双列卡片**：每项一张卡，横向密度来自并排而不是堆叠。</Definition>
+      <Definition>**长段落留在阅读柱**：密度是每块挣来的，不硬压。</Definition>
+    </ScrollGrid>
+    <Checklist title="直转产物自检" items={[{text:'标题与 H1 不重复出现',status:'pass'},{text:'`--plain` 输出无组件升级',status:'pass'},{text:'同目录 .md 链接改写为 .html',status:'todo'}]} />
+    <Quote author="直转约定">确定性转换只重排形状，不改写主张。</Quote>
+    <Mermaid title="直转流水线" chart={`flowchart LR
+  A[Markdown 输入] --> B[标题映射]
+  B --> C[块级结构升级]
+  C --> D[保真回落正文]
+  D --> E[校验与构建]}`} />
   </ScrollSection>
 
   <ScrollSection title="参考文献">
