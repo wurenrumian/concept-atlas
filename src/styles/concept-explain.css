@@ -1,3 +1,5 @@
+@charset "UTF-8";
+
 /* ==========================================================================
    DENSE EXPLAIN STYLESHEET — entry point.
    The order below is the cascade: tokens define the variables, skins override
@@ -5,3 +7,11 @@
    next so they can restate the shared grammar for [data-style], and motion.css
    closes the file so its reduced-motion guard outranks every pack.
    ========================================================================== */
+
+@import './tokens.css';
+@import './skins.css';
+@import './core.css';
+@import './packs/manuscript.css';
+@import './packs/shadcn.css';
+@import './packs/elastic.css';
+@import './motion.css';
