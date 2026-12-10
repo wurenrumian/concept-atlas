@@ -5,13 +5,13 @@
 | 想做什么 | 阅读 |
 | --- | --- |
 | 了解项目、安装并生成第一个页面 | [根 README](../README.md) |
-| 选择 Atlas / Scroll、编写语义 MDX、使用组件 | [FRAMEWORK.md](./FRAMEWORK.md) |
+| 选择页面外壳（scroll）、编写语义 MDX、使用组件 | [FRAMEWORK.md](./FRAMEWORK.md) |
 | 使用 CLI、处理图片与离线、配置外观、开发仓库 | [USAGE.md](./USAGE.md) |
-| 让 AI agent 生成 Concept Atlas 页面 | [SKILL.md](../skills/concept-atlas-dense-explain/SKILL.md) |
-| 查询组件 prop、数组形状与默认值 | [components.md](../skills/concept-atlas-dense-explain/references/components.md) |
-| 把现有文档重构成页面 | [authoring.md](../skills/concept-atlas-dense-explain/references/authoring.md) |
-| 查询 CLI flag 与失败恢复 | [cli.md](../skills/concept-atlas-dense-explain/references/cli.md) |
-| 根据校验错误修复内容 | [diagnostics.md](../skills/concept-atlas-dense-explain/references/diagnostics.md) |
+| 让 AI agent 生成 Dense Explain 页面 | [SKILL.md](../skills/dense-explain/SKILL.md) |
+| 查询组件 prop、数组形状与默认值 | [components.md](../skills/dense-explain/references/components.md) |
+| 把现有文档重构成页面 | [authoring.md](../skills/dense-explain/references/authoring.md) |
+| 查询 CLI flag 与失败恢复 | [cli.md](../skills/dense-explain/references/cli.md) |
+| 根据校验错误修复内容 | [diagnostics.md](../skills/dense-explain/references/diagnostics.md) |
 
 ## 分工约定
 

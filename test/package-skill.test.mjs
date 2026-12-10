@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const packageRoot = path.join(repoRoot, 'packages', 'concept-atlas-dense-explain');
+const packageRoot = path.join(repoRoot, 'packages', 'dense-explain');
 
 test('the npm tarball contains the complete portable skill', () => {
   const output = execSync('npm pack --dry-run 2>&1', {
@@ -19,7 +19,6 @@ test('the npm tarball contains the complete portable skill', () => {
     'packaged-skill/references/cli.md',
     'packaged-skill/references/components.md',
     'packaged-skill/references/diagnostics.md',
-    'packaged-skill/references/atlas-guide.mdx',
     'packaged-skill/references/scroll-guide.mdx',
     'packaged-skill/references/assets/sample-diagram.svg'
   ]) {

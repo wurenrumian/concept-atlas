@@ -11,7 +11,7 @@ const explicit = args.filter(arg => !arg.startsWith('--'));
 
 const files = explicit.length
   ? explicit.map(file => path.resolve(file))
-  : ['content/atlas-guide.mdx', 'content/compile-runtime.mdx', 'content/scroll-guide.mdx'].map(
+  : ['content/compile-runtime.mdx', 'content/scroll-guide.mdx'].map(
       file => path.join(rootDir, file)
     );
 
@@ -41,7 +41,7 @@ for (const file of files) {
 }
 
 if (errors) {
-  console.error(`\nConcept Atlas content validation failed: ${errors} error(s).`);
+  console.error(`\nDense Explain content validation failed: ${errors} error(s).`);
   process.exit(1);
 }
-console.log('\nConcept Atlas content validation passed.');
+console.log('\nDense Explain content validation passed.');

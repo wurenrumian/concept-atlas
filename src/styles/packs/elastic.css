@@ -60,16 +60,6 @@
   box-shadow: var(--shadow-card);
 }
 
-[data-style='elastic'] .draft-board .semantic-grid > .semantic-mermaid,
-[data-style='elastic'] .draft-board .semantic-grid > .semantic-relation-map {
-  margin: 0;
-  padding: 16px;
-  border: 1px solid var(--border-medium);
-  border-radius: var(--radius-2);
-  background: var(--bg-surface);
-  box-shadow: var(--shadow-card);
-}
-
 /* -- Panel headers: title-s rhythm, subdued meta in mono. -- */
 [data-style='elastic'] .framework-model-head,
 [data-style='elastic'] .semantic-widget-head {
@@ -333,17 +323,7 @@
 }
 
 /* -- Explorer chrome: panels keep the same layer of elevation. -- */
-[data-style='elastic'] .concept-hero-card,
-[data-style='elastic'] .node-block,
-[data-style='elastic'] .subnode-card,
-[data-style='elastic'] .panel-rel-card,
-[data-style='elastic'] .code-block,
-[data-style='elastic'] .inline-inspector {
-  box-shadow: var(--shadow-card);
-}
-
-[data-style='elastic'] .draft-board .concept-hero-card,
-[data-style='elastic'] .draft-board .node-block {
+[data-style='elastic'] .code-block {
   box-shadow: var(--shadow-card);
 }
 
@@ -391,28 +371,8 @@
       inner units fade in on the same beat, tags and rows tint, a hovered step
       rises one pixel, and a revealed body unfolds — an observability surface,
       not a bouncy toy. -- */
-[data-style='elastic'] .continuous-header,
-[data-style='elastic'] .concept-hero-card,
-[data-style='elastic'] .content-blocks > *,
-[data-style='elastic'] .continuous-section > * {
+[data-style='elastic'] .continuous-header, [data-style='elastic'] .continuous-section > * {
   animation: ca-rise var(--elastic-motion) backwards;
-}
-
-[data-style='elastic'] :is(
-  .subnode-card,
-  .framework-model-element,
-  .model-matrix-cell,
-  .model-pyramid-level,
-  .model-funnel-step,
-  .tradeoff-option,
-  .semantic-flow-steps > .flow-step,
-  .relation-path-node,
-  .relation-map-row,
-  .reference-item,
-  .semantic-decision-matrix tbody tr,
-  .semantic-compare-table tbody tr
-) {
-  animation: ca-fade var(--elastic-motion) backwards;
 }
 
 [data-style='elastic'] .semantic-tabs details > div {

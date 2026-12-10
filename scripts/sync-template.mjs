@@ -3,22 +3,19 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const packageRoot = path.join(repoRoot, 'packages', 'concept-atlas-dense-explain');
+const packageRoot = path.join(repoRoot, 'packages', 'dense-explain');
 const templateRoot = path.join(packageRoot, 'template');
 const check = process.argv.includes('--check');
 
 // `src/` at the repository root is the single source of truth for the shared
-// renderer. The npm template is generated from it, including the two carrier
-// entry files: they are the repository demos with the concrete `../content/*.mdx`
-// import rewritten to the `@concept-atlas/content` alias the CLI injects, so a
-// packaged build mounts the user's MDX instead of a demo. The `replace` list
-// runs in order, so the identifier is renamed before the import path is swapped.
+// renderer. The npm template is generated from it, including the single
+// carrier entry file: it is the repository demo with the concrete
+// `../content/*.mdx` import rewritten to the `@concept-atlas/content` alias
+// the CLI injects, so a packaged build mounts the user's MDX instead of a
+// demo. The `replace` list runs in order, so the identifier is renamed
+// before the import path is swapped.
 // Entries with `base: 'package'` target the package root rather than the
 // template directory (used by the shipped skill copy).
-const ALIAS_ATLAS = [
-  [/\bAtlasGuideDoc\b/g, 'UserDocument'],
-  [/'\.\.\/content\/atlas-guide\.mdx'/, "'@concept-atlas/content'"]
-];
 const ALIAS_SCROLL = [
   [/\bScrollGuideDoc\b/g, 'UserDocument'],
   [/'\.\.\/content\/scroll-guide\.mdx'/, "'@concept-atlas/content'"]
@@ -29,33 +26,24 @@ const MANIFEST = [
   { from: 'src/app', to: 'src/app' },
   { from: 'src/components', to: 'src/components' },
   { from: 'src/model', to: 'src/model' },
-  { from: 'src/views', to: 'src/views' },
   { from: 'src/styles', to: 'src/styles' },
-  { from: 'src/main.jsx', to: 'src/main.jsx', replace: ALIAS_ATLAS },
-  { from: 'src/scroll-main.jsx', to: 'src/scroll-main.jsx', replace: ALIAS_SCROLL },
+  { from: 'src/main.jsx', to: 'src/main.jsx', replace: ALIAS_SCROLL },
   { from: 'index.html', to: 'index.html' },
-  { from: 'scroll.html', to: 'scroll.html' },
-  // The guide names match their sources under content/, so a generated file is
+  // The guide name matches its source under content/, so a generated file is
   // always traceable back to the document that produced it.
-  { from: 'content/atlas-guide.mdx', to: 'references/atlas-guide.mdx' },
   { from: 'content/scroll-guide.mdx', to: 'references/scroll-guide.mdx' },
   { from: 'content/assets', to: 'references/assets' },
   // The installed skill ships its own copy of the guides plus the sample asset
   // they reference, so an agent can learn every component with no CLI call and
   // no network. Generated from content/ like the package guides above.
   {
-    from: 'content/atlas-guide.mdx',
-    to: 'skills/concept-atlas-dense-explain/references/atlas-guide.mdx',
-    base: 'repo'
-  },
-  {
     from: 'content/scroll-guide.mdx',
-    to: 'skills/concept-atlas-dense-explain/references/scroll-guide.mdx',
+    to: 'skills/dense-explain/references/scroll-guide.mdx',
     base: 'repo'
   },
   {
     from: 'content/assets',
-    to: 'skills/concept-atlas-dense-explain/references/assets',
+    to: 'skills/dense-explain/references/assets',
     base: 'repo'
   },
   // prepack-only copy for the npm tarball; the name states it is generated so it
@@ -63,13 +51,13 @@ const MANIFEST = [
   // absent from a clean clone: `--check` skips these entries (a missing target
   // is the expected state, not drift). `prepack` regenerates them before packing.
   {
-    from: 'skills/concept-atlas-dense-explain/SKILL.md',
+    from: 'skills/dense-explain/SKILL.md',
     to: 'packaged-skill/SKILL.md',
     base: 'package',
     prepack: true
   },
   {
-    from: 'skills/concept-atlas-dense-explain/references',
+    from: 'skills/dense-explain/references',
     to: 'packaged-skill/references',
     base: 'package',
     prepack: true

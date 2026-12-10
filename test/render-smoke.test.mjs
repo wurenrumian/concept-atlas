@@ -27,38 +27,6 @@ async function render(relativePath) {
   return renderToStaticMarkup(React.createElement(Content, { components: Components }));
 }
 
-test('atlas example renders its concept tree, charts and math', async () => {
-  const html = await render('content/atlas-guide.mdx');
-  assert.ok(html.length > 5000);
-  assert.match(html, /data-component="ConceptNode"/);
-  assert.match(html, /chart-canvas/);
-  assert.match(html, /katex/);
-  assert.match(html, /semantic-figure/);
-  // Figures expose a keyboard-reachable zoom trigger instead of a bare <img>.
-  assert.match(html, /class="figure-zoom-trigger"/);
-  assert.match(html, /figure-zoom-hint/);
-  // The overlay is mounted only on demand, so it must not be in the initial tree.
-  assert.doesNotMatch(html, /image-zoom-overlay/);
-  // The learning/provenance/data components must actually render from the guide.
-  for (const cls of [
-    'semantic-worked-example',
-    'worked-step-reason',
-    'semantic-data-table',
-    'semantic-state-machine',
-    'semantic-quiz',
-    'semantic-key-takeaways',
-    'semantic-metric',
-    'semantic-code-diff',
-    'semantic-decision-tree',
-    'semantic-feedback-loop',
-    'semantic-source',
-    'semantic-confidence',
-    'semantic-term'
-  ]) {
-    assert.match(html, new RegExp(cls), `atlas guide missing ${cls}`);
-  }
-});
-
 test('scroll example renders prose, charts, math and citations', async () => {
   const html = await render('content/scroll-guide.mdx');
   assert.ok(html.length > 5000);
@@ -89,5 +57,5 @@ test('scroll example renders prose, charts, math and citations', async () => {
 test('the long-form compile-runtime example renders', async () => {
   const html = await render('content/compile-runtime.mdx');
   assert.ok(html.length > 5000);
-  assert.match(html, /data-component="ExplainPage"/);
+  assert.match(html, /continuous-document/);
 });

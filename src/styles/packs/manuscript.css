@@ -96,14 +96,6 @@
 /* The explorer grid frames its diagram children itself, at a higher
    specificity; restate the plate so a mounted diagram keeps the manuscript
    frame wherever it appears. */
-[data-style='manuscript'] .draft-board .semantic-grid > .semantic-mermaid,
-[data-style='manuscript'] .draft-board .semantic-grid > .semantic-relation-map {
-  border: 1px solid var(--border-subtle);
-  border-top: 3px double var(--border-strong);
-  border-radius: 2px;
-  background: var(--bg-surface);
-  box-shadow: none;
-}
 
 [data-style='manuscript'] .semantic-figure img { border-radius: 2px; }
 
@@ -281,15 +273,7 @@
 
 /* -- Plain prose records (overview, definition, mechanism, ...) hang in the
       margin off a neutral rule instead of sitting in their own card. -- */
-[data-style='manuscript'] .semantic-overview,
-[data-style='manuscript'] .semantic-definition,
-[data-style='manuscript'] .semantic-mechanism,
-[data-style='manuscript'] .semantic-prerequisite,
-[data-style='manuscript'] .semantic-input,
-[data-style='manuscript'] .semantic-output,
-[data-style='manuscript'] .semantic-glossary-item,
-[data-style='manuscript'] .example-item,
-[data-style='manuscript'] .counterexample-item {
+[data-style='manuscript'] .semantic-overview, [data-style='manuscript'] .semantic-definition, [data-style='manuscript'] .semantic-mechanism, [data-style='manuscript'] .semantic-prerequisite, [data-style='manuscript'] .semantic-input, [data-style='manuscript'] .semantic-output, [data-style='manuscript'] .semantic-glossary-item {
   margin: 14px 0;
   padding: 2px 0 2px 14px;
   border: 0;
@@ -334,10 +318,7 @@
 /* -- Motion: paper does not bounce. Content settles in like ink, a revealed
       body fades in, and every surface answers the pointer through tone and
       rule weight — the pack never nudges or scales anything. -- */
-[data-style='manuscript'] .continuous-header,
-[data-style='manuscript'] .concept-hero-card,
-[data-style='manuscript'] .content-blocks > *,
-[data-style='manuscript'] .continuous-section > * {
+[data-style='manuscript'] .continuous-header, [data-style='manuscript'] .continuous-section > * {
   animation: ca-fade calc(var(--motion-slow) + 140ms) var(--ease-standard) backwards;
 }
 

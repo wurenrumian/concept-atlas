@@ -5,7 +5,7 @@ import postcss from 'postcss';
 import { parse } from '@babel/parser';
 
 /**
- * Dead-CSS audit for Concept Atlas.
+ * Dead-CSS audit for Dense Explain.
  *
  * Answers "which class rules can no component ever emit?" by comparing the
  * class selectors in the stylesheets against every class token the source can

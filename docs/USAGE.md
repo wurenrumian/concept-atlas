@@ -1,43 +1,42 @@
-# Concept Atlas CLI 与开发指南
+# Dense Explain CLI 与开发指南
 
-Concept Atlas 的 CLI 直接编译单个 MDX 或 Markdown 文件，不需要初始化项目、复制模板或维护 Vite 配置。内容编写规范见 [`FRAMEWORK.md`](./FRAMEWORK.md)。
+Dense Explain 的 CLI 直接编译单个 MDX 或 Markdown 文件，不需要初始化项目、复制模板或维护 Vite 配置。内容编写规范见 [`FRAMEWORK.md`](./FRAMEWORK.md)。
 
 ## 1. 快速开始
 
 ```bash
 # 生成起稿；--mode 默认为 scroll
-npx concept-atlas-dense-explain create article.mdx --mode scroll
+npx dense-explain create article.mdx --mode scroll
 
 # 校验后再编译
-npx concept-atlas-dense-explain validate article.mdx --mode scroll
-npx concept-atlas-dense-explain article.mdx --mode scroll
+npx dense-explain validate article.mdx --mode scroll
+npx dense-explain article.mdx --mode scroll
 ```
 
 把现成的 Markdown 直接转成网页（结构化直转，只支持 `scroll` 外壳）：
 
 ```bash
-npx concept-atlas-dense-explain notes.md
-npx concept-atlas-dense-explain notes.md --plain                        # 只保真排版，不做结构升级
-npx concept-atlas-dense-explain notes.md --emit-mdx notes.generated.mdx  # 同时留一份生成的 MDX
-npx concept-atlas-dense-explain validate notes.md                        # 校验生成的页面结构
+npx dense-explain notes.md
+npx dense-explain notes.md --plain                        # 只保真排版，不做结构升级
+npx dense-explain notes.md --emit-mdx notes.generated.mdx  # 同时留一份生成的 MDX
+npx dense-explain validate notes.md                        # 校验生成的页面结构
 ```
 
-直转在内存里把 `.md` 包成 `scroll` 外壳并走同一条校验/构建管线（临时同目录 `.mdx` 落盘后删除；`--emit-mdx` 可留底，单输入限定）。映射是确定性的形状升级，不达判据就回落正文：frontmatter 的 `title`/`summary` 与首个 H1 变成页眉，H2 变章节（纯文本表格所在章节会 `wide` 突破阅读柱），单元格为纯文本的表格升级为 `DataTable`、有序短列表变 `Flow`、任务列表变 `Checklist`、平行短列表变双列 `Definition` 卡片、引用块变 `Quote`、代码围栏变 `CodeBlock`、mermaid 围栏变 `<Mermaid>`、独立图片段变 `Figure`；其余块保真进入 `ScrollProse`。指向同目录 `.md` 的链接会改写为 `.html`。注意边界：原始 HTML 标签一律剥除只留文字（自动链接保留，`<img>` 标签与 `<key>` 这类占位符会被删除，`--plain` 也不例外）、HTML 注释删除、围栏外花括号转义、Setext 标题不识别、`$$` 公式与脚注由 GFM/正文排版呈现（公式不升 `<Math>`）。`--mode atlas` 不能用于 `.md` 输入。
+直转在内存里把 `.md` 包成 `scroll` 外壳并走同一条校验/构建管线（临时同目录 `.mdx` 落盘后删除；`--emit-mdx` 可留底，单输入限定）。映射是确定性的形状升级，不达判据就回落正文：frontmatter 的 `title`/`summary` 与首个 H1 变成页眉，H2 变章节（纯文本表格所在章节会 `wide` 突破阅读柱），单元格为纯文本的表格升级为 `DataTable`、有序短列表变 `Flow`、任务列表变 `Checklist`、平行短列表变双列 `Definition` 卡片、引用块变 `Quote`、代码围栏变 `CodeBlock`、mermaid 围栏变 `<Mermaid>`、独立图片段变 `Figure`；其余块保真进入 `ScrollProse`。指向同目录 `.md` 的链接会改写为 `.html`。注意边界：原始 HTML 标签一律剥除只留文字（自动链接保留，`<img>` 标签与 `<key>` 这类占位符会被删除，`--plain` 也不例外）、HTML 注释删除、围栏外花括号转义、Setext 标题不识别、`$$` 公式与脚注由 GFM/正文排版呈现（公式不升 `<Math>`）。`--mode atlas` 已移除（5.0），传入会直接报错并给出迁移提示。
 
 默认输出是输入文件同目录下的同名 `.html`。`create`、`guide` 和编译输出都会覆盖已有文件；需要保留旧文件时先换一个输出路径。
 
 连续阅读文档：
 
 ```bash
-npx concept-atlas-dense-explain create article.mdx --mode scroll
-npx concept-atlas-dense-explain article.mdx --mode scroll -o dist/article.html
+npx dense-explain create article.mdx --mode scroll
+npx dense-explain article.mdx --mode scroll -o dist/article.html
 ```
 
 `guide` 只用于生成一份可编译的组件示例。它会把示例资源复制到输出目录旁的 `assets/`，已有同名文件会被覆盖。skill 已经自带示例，不需要为了学习组件重复生成：
 
 ```bash
-npx concept-atlas-dense-explain guide --mode atlas -o atlas-guide.mdx
-npx concept-atlas-dense-explain guide --mode scroll -o scroll-guide.mdx
+npx dense-explain guide --mode scroll -o scroll-guide.mdx
 ```
 
 ## 2. 命令与参数
@@ -48,7 +47,7 @@ npx concept-atlas-dense-explain guide --mode scroll -o scroll-guide.mdx
 | `guide` | 输出可编译的组件示例 |
 | `validate <file.mdx\|file.md>` | 校验结构，不生成 HTML；`.md` 校验的是直转生成的页面 |
 | `<file.mdx\|file.md>...` | 校验并编译一个或多个文件；`.md` 只出 `scroll` |
-| `--mode atlas\|scroll` | 指定外壳；`create` / `guide` 默认 `scroll`，`validate` / 编译省略时自动识别。`atlas` 已弃用（见下方说明），计划 5.0 移除 |
+| `--mode scroll` | 唯一外壳（5.0 起）。`create` / `guide` 默认为 `scroll`，`validate` / 编译省略时自动识别；`--mode atlas` 会直接报错（atlas 已移除，见下方迁移说明） |
 | `--plain` | `.md` 直转只保真排版，不做表格/列表等结构升级 |
 | `--emit-mdx <file>` | 单输入时把生成的 MDX 写到指定路径（`.mdx` 输入即原样复制） |
 | `-o <path>` | 输出文件；多输入时是输出目录 |
@@ -67,21 +66,21 @@ npx concept-atlas-dense-explain guide --mode scroll -o scroll-guide.mdx
 校验示例：
 
 ```bash
-npx concept-atlas-dense-explain validate article.mdx --mode scroll
-npx concept-atlas-dense-explain validate article.mdx --mode scroll --json
-npx concept-atlas-dense-explain validate article.mdx --mode scroll --strict
-npx concept-atlas-dense-explain validate notes.md --mode scroll
+npx dense-explain validate article.mdx --mode scroll
+npx dense-explain validate article.mdx --mode scroll --json
+npx dense-explain validate article.mdx --mode scroll --strict
+npx dense-explain validate notes.md --mode scroll
 ```
 
-### atlas 外壳弃用（计划 5.0 移除）
+### atlas 已移除（5.0 迁移说明）
 
-`atlas`（`ExplainPage`/`ConceptGraph`）已弃用：新文档只用 `scroll`。从本版本起，校验/构建命中 atlas 外壳会给出 `ATLAS_DEPRECATED` 警告（`--strict` 会把它升级为错误），`create`/`guide --mode atlas` 会打印弃用提示。存量 atlas 文件在本版本仍可正常构建；计划在 5.0 移除 atlas 外壳与渲染层，届时存量文件请提前迁移：`ExplainPage`/`ConceptGraph` 平铺为 `ScrollDocument`/`ScrollSection`，`ConceptNode` 按文档顺序展开为章节，其内层的共享组件（`Definition`、`Flow`、`DataTable` 等）可原样保留。
+`atlas` 外壳与渲染层已在 5.0 移除：新建文档只能用 `scroll`，`--mode atlas` 会直接报错。存量 atlas 文件校验会报 `ATLAS_REMOVED` 错误，迁移方法：把 `ExplainPage` 改为 `ScrollDocument` + `ScrollHeader`（title/summary 照搬），每个 `ConceptNode` 按文档顺序平铺为一个 `ScrollSection`（title 照搬、summary 并入正文首段或 `Insight`），删除 `ConceptGraph` 与 `Children`/`ConceptRef`/`Relation` 行，内层共享组件（`Definition`、`Flow`、`DataTable` 等）原样保留即可。
 
 ### 批量编译
 
 ```bash
-npx concept-atlas-dense-explain papers/a.mdx papers/b.mdx papers/c.mdx -o dist
-npx concept-atlas-dense-explain papers/*.mdx -o dist --concurrency 3
+npx dense-explain papers/a.mdx papers/b.mdx papers/c.mdx -o dist
+npx dense-explain papers/*.mdx -o dist --concurrency 3
 ```
 
 批量模式会先校验全部文件，再开始构建。任意一个文件有错误时不会构建；`--no-validate` 可跳过。每个 Vite 构建会占用一定内存，建议并发不超过 3。
@@ -116,10 +115,10 @@ npx concept-atlas-dense-explain papers/*.mdx -o dist --concurrency 3
 
 ```bash
 # 默认外链
-npx concept-atlas-dense-explain paper.mdx
+npx dense-explain paper.mdx
 
 # 全部内联，适合单文件分发
-npx concept-atlas-dense-explain paper.mdx --inline-assets
+npx dense-explain paper.mdx --inline-assets
 ```
 
 单图可以覆盖全局设置，优先级为 **组件 `inline` prop > 全局开关 > 默认外链**：
@@ -145,10 +144,10 @@ npx concept-atlas-dense-explain paper.mdx --inline-assets
 - 明暗：亮色 / 暗色。
 - 组件风格：`manuscript`、`classic`、`shadcn`、`elastic`。
 
-默认是 **aurora × manuscript × 亮色**，选择保存在 localStorage，Atlas 与 Scroll 共享。需要不同的编译期默认值时：
+默认是 **aurora × manuscript × 跟随系统**（未指定 `--default-mode` 时），选择保存在 localStorage，手动切换后以手动档为准。需要不同的编译期默认值时：
 
 ```bash
-npx concept-atlas-dense-explain paper.mdx \
+npx dense-explain paper.mdx \
   --skin ember --default-mode dark --style classic
 ```
 
@@ -175,27 +174,25 @@ npm run format:check
 npm run audit:css
 npm run check:sync   # 检查 npm 模板是否与 src/ 同步
 npm run sync         # 重新生成 npm 模板
-npm run build        # 校验并构建两个演示入口
+npm run build        # 校验并构建演示入口（dist/index.html，仅 scroll）
 ```
 
 构建产物：
 
-- `dist/index.html`：Atlas 组件展厅。
-- `dist/scroll.html`：Scroll 连续阅读示例。
+- `dist/index.html`：Scroll 连续阅读示例（含全部共享组件演示）。
 
-两个文件都内联 JS/CSS，可直接分发；仓库 demo 构建会强制内联示例图片，字体仍遵循上一节的远程加载与离线回退规则。
+该文件内联 JS/CSS，可直接分发；仓库 demo 构建会强制内联示例图片，字体仍遵循上一节的远程加载与离线回退规则。
 
 ## 6. 内容入口与源码结构
 
 ```text
-content/atlas-guide.mdx       # Atlas 组件展厅
 content/scroll-guide.mdx      # Scroll 连续阅读示例
-content/compile-runtime.mdx   # 长文编译与运行示例
-src/main.jsx                  # Atlas 演示入口
-src/scroll-main.jsx            # Scroll 演示入口
+content/compile-runtime.mdx   # 长文编译与运行示例（scroll）
+content/md-direct-demo.md     # Markdown 直转演示源文件
+src/main.jsx                  # Scroll 演示入口
+src/app/                      # 外观状态（use-appearance）
 src/components/               # MDX 组件实现
-src/model/                    # 语义提取、校验、引用与概念模型
-src/views/                    # Atlas 探索与关系图
+src/model/                    # 校验、引用、图编号、关系类型、皮肤与 Markdown 转换
 src/styles/                   # 基础样式、皮肤、组件风格与动效
 scripts/sync-template.mjs     # 将 src/ 同步到 npm 包模板
 test/                         # 测试
@@ -205,18 +202,18 @@ test/                         # 测试
 
 ## 7. Skill 文档与生成物
 
-Skill 入口是 [`skills/concept-atlas-dense-explain/SKILL.md`](../skills/concept-atlas-dense-explain/SKILL.md)，按任务拆分：
+Skill 入口是 [`skills/dense-explain/SKILL.md`](../skills/dense-explain/SKILL.md)，按任务拆分：
 
-- [`references/components.md`](../skills/concept-atlas-dense-explain/references/components.md)：组件 API、默认值、数组形状与陷阱。
-- [`references/authoring.md`](../skills/concept-atlas-dense-explain/references/authoring.md)：文档转换、溯源、密度与停止条件。
-- [`references/cli.md`](../skills/concept-atlas-dense-explain/references/cli.md)：命令、flag、外观、资源与版本不一致处理。
-- [`references/diagnostics.md`](../skills/concept-atlas-dense-explain/references/diagnostics.md)：诊断分类与修复动作。
+- [`references/components.md`](../skills/dense-explain/references/components.md)：组件 API、默认值、数组形状与陷阱。
+- [`references/authoring.md`](../skills/dense-explain/references/authoring.md)：文档转换、溯源、密度与停止条件。
+- [`references/cli.md`](../skills/dense-explain/references/cli.md)：命令、flag、外观、资源与版本不一致处理。
+- [`references/diagnostics.md`](../skills/dense-explain/references/diagnostics.md)：诊断分类与修复动作。
 
 `components.md` / `diagnostics.md` 是手写作者文档，但必须与实现同步。`test/skill-docs.test.mjs` 会核对完整 prop API、数组契约和诊断分类；`test/package-skill.test.mjs` 检查发布包是否包含完整 skill。
 
 生成关系：
 
-- `src/` → `packages/concept-atlas-dense-explain/template/`。
+- `src/` → `packages/dense-explain/template/`。
 - `content/` → npm 模板的 `references/`，同时生成 skill 内的两份指南和示例资源。
 - `skills/` → npm 包的 `packaged-skill/`，仅在 `prepack` 时生成，被 `.gitignore` 忽略。
 
@@ -227,5 +224,5 @@ Skill 入口是 [`skills/concept-atlas-dense-explain/SKILL.md`](../skills/concep
 1. 在 `src/components/MDXComponents.jsx` 实现并导出。
 2. 把组件名加入 `src/model/validate-content.js` 的 `KNOWN_COMPONENTS`。
 3. 如果是数组 prop，加入 `ARRAY_PROPS`。
-4. 更新 `skills/concept-atlas-dense-explain/references/components.md`。
+4. 更新 `skills/dense-explain/references/components.md`。
 5. 运行 `npm run sync`、`npm test` 和 `npm run build`。

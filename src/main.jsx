@@ -1,16 +1,43 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { App } from './app/App.jsx';
+import { Moon, Sun } from 'lucide-react';
 import * as Components from './components/index.js';
-import AtlasGuideDoc from '../content/atlas-guide.mdx';
+import ScrollGuideDoc from '../content/scroll-guide.mdx';
+import { useAppearance } from './app/use-appearance.js';
+import { SkinPicker } from './components/SkinPicker.jsx';
+import { FigureScopeProvider } from './components/FigureScope.jsx';
+import './styles/concept-explain.css';
 
-// Mount MDX application to DOM
-const rootElement = document.getElementById('root') || document.getElementById('app');
+const rootElement = document.getElementById('root');
 if (rootElement) {
-  const root = ReactDOM.createRoot(rootElement);
-  root.render(
+  ReactDOM.createRoot(rootElement).render(
     <React.StrictMode>
-      <App mdxContent={<AtlasGuideDoc components={Components} />} />
+      <ScrollApp />
     </React.StrictMode>
+  );
+}
+
+function ScrollApp() {
+  const {
+    skin,
+    mode: theme,
+    style,
+    setSkin,
+    setStyle,
+    toggleMode
+  } = useAppearance({ defaultMode: 'system' });
+
+  return (
+    <main className="continuous-page">
+      <div className="continuous-toolbar">
+        <SkinPicker skin={skin} style={style} onSkinChange={setSkin} onStyleChange={setStyle} />
+        <button type="button" onClick={toggleMode} aria-label="切换主题" title="切换主题">
+          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+        </button>
+      </div>
+      <FigureScopeProvider scope="document">
+        <ScrollGuideDoc components={Components} />
+      </FigureScopeProvider>
+    </main>
   );
 }

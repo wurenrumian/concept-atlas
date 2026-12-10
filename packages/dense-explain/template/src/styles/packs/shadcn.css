@@ -1,0 +1,668 @@
+/* ===========================================================================
+   COMPONENT STYLE PACK — shadcn
+   A third grammar, restated from shadcn/ui's component design rather than its
+   palette: one radius scale, hairline 1px borders, flat cards with a divided
+   header, muted inner units, secondary "badge" labels and 150ms
+   cubic-bezier(0.4, 0, 0.2, 1) motion. Every color still comes from the active
+   skin tokens, so shadcn composes with aurora or ember like any other pack.
+   =========================================================================== */
+
+[data-style='shadcn'] {
+  --font-heading: var(--font-sans);
+  --font-lead: var(--font-sans);
+  --font-label: var(--font-sans);
+  --label-transform: none;
+  --label-tracking: -0.01em;
+  --lead-style: normal;
+
+  /* shadcn ships a single 0.5rem radius plus a smaller step; map it onto the
+     shared 1–4 scale so buttons/inputs read 6px and cards read 8px. */
+  --radius-1: 4px;
+  --radius-2: 6px;
+  --radius-3: 8px;
+  --radius-4: 10px;
+
+  --shadcn-motion: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* -- Card chassis: flat surface, hairline border, shadow-sm, no accent rule. -- */
+[data-style='shadcn'] .semantic-learning-objectives,
+[data-style='shadcn'] .semantic-evidence,
+[data-style='shadcn'] .semantic-invariant,
+[data-style='shadcn'] .semantic-failure-mode,
+[data-style='shadcn'] .semantic-tradeoff,
+[data-style='shadcn'] .semantic-framework-model,
+[data-style='shadcn'] .semantic-model-matrix,
+[data-style='shadcn'] .semantic-model-formula,
+[data-style='shadcn'] .semantic-model-pyramid,
+[data-style='shadcn'] .semantic-model-funnel,
+[data-style='shadcn'] .semantic-relation-path,
+[data-style='shadcn'] .semantic-decision-matrix,
+[data-style='shadcn'] .semantic-compare-table,
+[data-style='shadcn'] .semantic-worked-example,
+[data-style='shadcn'] .semantic-data-table,
+[data-style='shadcn'] .semantic-state-machine,
+[data-style='shadcn'] .semantic-quiz,
+[data-style='shadcn'] .semantic-key-takeaways,
+[data-style='shadcn'] .semantic-metric,
+[data-style='shadcn'] .semantic-code-diff,
+[data-style='shadcn'] .semantic-decision-tree,
+[data-style='shadcn'] .semantic-feedback-loop,
+[data-style='shadcn'] .semantic-chart,
+[data-style='shadcn'] .semantic-mermaid,
+[data-style='shadcn'] .semantic-relation-map,
+[data-style='shadcn'] .semantic-references {
+  margin: 16px 0;
+  padding: 20px;
+  border: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--border-subtle);
+  border-radius: var(--radius-3);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Mermaid (Pele) / RelationMap inside the explorer grid carry their own chassis rule. */
+
+/* -- Card header: sans, medium weight, separated by a hairline; meta in mono. -- */
+[data-style='shadcn'] .framework-model-head,
+[data-style='shadcn'] .semantic-widget-head {
+  min-height: 0;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+[data-style='shadcn'] .framework-model-type,
+[data-style='shadcn'] .semantic-widget-head code,
+[data-style='shadcn'] .relation-path-kicker {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* -- Labels are secondary badges, except when they title a framed card. -- */
+[data-style='shadcn'] .semantic-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-style='shadcn'] .framework-model-head .semantic-tag,
+[data-style='shadcn'] .semantic-widget-head .semantic-tag,
+[data-style='shadcn'] .semantic-references .semantic-tag {
+  padding: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* -- Inner units: muted surfaces, same hairline, one radius step smaller. -- */
+[data-style='shadcn'] .framework-model-element,
+[data-style='shadcn'] .model-matrix-cell,
+[data-style='shadcn'] .model-pyramid-level,
+[data-style='shadcn'] .model-funnel-step,
+[data-style='shadcn'] .model-formula-expression,
+[data-style='shadcn'] .relation-path-node,
+[data-style='shadcn'] .tradeoff-option,
+[data-style='shadcn'] .semantic-note {
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2);
+  background: var(--bg-subtle);
+  box-shadow: none;
+  transition: background-color var(--shadcn-motion), border-color var(--shadcn-motion);
+}
+
+/* -- Annotations read as alerts: a full hairline card with no accent bar. -- */
+[data-style='shadcn'] .semantic-callout,
+[data-style='shadcn'] .semantic-insight,
+[data-style='shadcn'] .semantic-key-question {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-inline-start: 1px solid var(--border-subtle);
+  border-radius: var(--radius-3);
+  background: var(--bg-surface);
+  box-shadow: none;
+}
+
+[data-style='shadcn'] .callout-title,
+[data-style='shadcn'] .insight-kicker {
+  margin: 0 0 4px;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* -- Plain prose records: quiet muted panels, not accent-topped cards. -- */
+[data-style='shadcn'] .semantic-overview,
+[data-style='shadcn'] .semantic-definition,
+[data-style='shadcn'] .semantic-mechanism,
+[data-style='shadcn'] .semantic-prerequisite,
+[data-style='shadcn'] .semantic-input,
+[data-style='shadcn'] .semantic-output,
+[data-style='shadcn'] .semantic-glossary-item,
+[data-style='shadcn'] .semantic-example,
+[data-style='shadcn'] .semantic-boundary,
+[data-style='shadcn'] .semantic-counterexample {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+/* A definition/mechanism/boundary stack is one card divided by hairlines. */
+[data-style='shadcn'] .semantic-stack:has(> .semantic-definition, > .semantic-mechanism, > .semantic-boundary) {
+  margin: 16px 0;
+  padding: 4px 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-3);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-style='shadcn'] .semantic-stack:has(> .semantic-definition, > .semantic-mechanism, > .semantic-boundary) > .semantic-definition,
+[data-style='shadcn'] .semantic-stack:has(> .semantic-definition, > .semantic-mechanism, > .semantic-boundary) > .semantic-mechanism,
+[data-style='shadcn'] .semantic-stack:has(> .semantic-definition, > .semantic-mechanism, > .semantic-boundary) > .semantic-boundary {
+  margin: 0;
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* -- Flow: a row of 6px step cards with a filled index dot. -- */
+[data-style='shadcn'] .semantic-flow-steps {
+  gap: 8px;
+  margin: 16px 0;
+  padding: 0;
+  border: 0;
+  border-top: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+[data-style='shadcn'] .flow-step {
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2);
+  background: var(--bg-subtle);
+}
+
+[data-style='shadcn'] .step-num {
+  border-radius: 9999px;
+  background: var(--primary);
+  color: var(--on-accent);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* -- Tables: header on a muted strip, rows split by hairlines only. -- */
+[data-style='shadcn'] .semantic-decision-matrix,
+[data-style='shadcn'] .semantic-compare-table {
+  overflow: hidden;
+  padding: 0;
+}
+
+[data-style='shadcn'] .matrix-title {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+[data-style='shadcn'] .semantic-decision-matrix th,
+[data-style='shadcn'] .semantic-compare-table th,
+[data-style='shadcn'] .semantic-data-table th {
+  padding: 10px 20px;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+[data-style='shadcn'] .semantic-decision-matrix td,
+[data-style='shadcn'] .semantic-compare-table td,
+[data-style='shadcn'] .semantic-data-table td {
+  padding: 12px 20px;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-variant-numeric: var(--numeric-variant);
+}
+
+[data-style='shadcn'] .semantic-decision-matrix tr:last-child td,
+[data-style='shadcn'] .semantic-compare-table tr:last-child td,
+[data-style='shadcn'] .semantic-data-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* -- Tabs are collapsible panels rather than ledger rows. -- */
+[data-style='shadcn'] .semantic-tabs details {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+[data-style='shadcn'] .semantic-tabs summary {
+  padding: 10px 14px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+[data-style='shadcn'] .semantic-tabs details[open] > summary {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+[data-style='shadcn'] .semantic-tabs details > div {
+  padding: 12px 14px;
+}
+
+/* -- Math, figures and references use the same hairline card. -- */
+[data-style='shadcn'] .math-block-expression {
+  margin: 8px 0;
+  padding: 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-2);
+  background: var(--bg-subtle);
+}
+
+[data-style='shadcn'] .semantic-figure {
+  margin: 16px 0;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-3);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-style='shadcn'] .reference-item {
+  padding: 10px 0 10px 28px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 13px;
+}
+
+/* -- Explorer chrome: every surface keeps a single flat shadow. -- */
+[data-style='shadcn'] .code-block {
+  box-shadow: var(--shadow-sm);
+}
+
+/* -- Reading carrier: sans headings, hairline dividers, flat progress bar. -- */
+[data-style='shadcn'] .continuous-header {
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+[data-style='shadcn'] .continuous-header > p {
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-style='shadcn'] .continuous-header h1,
+[data-style='shadcn'] .continuous-section > h2,
+[data-style='shadcn'] .continuous-model-pair h2 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+[data-style='shadcn'] .continuous-section {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+[data-style='shadcn'] .scroll-toc-title {
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* -- Focus ring: a two-step ring in the primary tone, offset from the edge. -- */
+[data-style='shadcn'] button:focus-visible,
+[data-style='shadcn'] a:focus-visible,
+[data-style='shadcn'] [role='button']:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* -- Motion: quick and mechanical on shadcn's 150ms curve. Cards rise, badges,
+      rows and inner units fade in on the same beat, revealed bodies unfold.
+      No transforms on hover, no bounce. -- */
+[data-style='shadcn'] .continuous-header, [data-style='shadcn'] .continuous-section > * {
+  animation: ca-rise var(--shadcn-motion) backwards;
+}
+
+[data-style='shadcn'] .semantic-tabs details > div {
+  animation: ca-unfold var(--shadcn-motion);
+}
+
+/* Card chassis: the hairline warms a step, nothing else moves. */
+[data-style='shadcn'] .semantic-learning-objectives,
+[data-style='shadcn'] .semantic-evidence,
+[data-style='shadcn'] .semantic-invariant,
+[data-style='shadcn'] .semantic-failure-mode,
+[data-style='shadcn'] .semantic-tradeoff,
+[data-style='shadcn'] .semantic-framework-model,
+[data-style='shadcn'] .semantic-model-matrix,
+[data-style='shadcn'] .semantic-model-formula,
+[data-style='shadcn'] .semantic-model-pyramid,
+[data-style='shadcn'] .semantic-model-funnel,
+[data-style='shadcn'] .semantic-relation-path,
+[data-style='shadcn'] .semantic-decision-matrix,
+[data-style='shadcn'] .semantic-compare-table,
+[data-style='shadcn'] .semantic-worked-example,
+[data-style='shadcn'] .semantic-data-table,
+[data-style='shadcn'] .semantic-state-machine,
+[data-style='shadcn'] .semantic-quiz,
+[data-style='shadcn'] .semantic-key-takeaways,
+[data-style='shadcn'] .semantic-metric,
+[data-style='shadcn'] .semantic-code-diff,
+[data-style='shadcn'] .semantic-decision-tree,
+[data-style='shadcn'] .semantic-feedback-loop,
+[data-style='shadcn'] .semantic-chart,
+[data-style='shadcn'] .semantic-mermaid,
+[data-style='shadcn'] .semantic-relation-map,
+[data-style='shadcn'] .semantic-references {
+  transition: border-color var(--shadcn-motion), box-shadow var(--shadcn-motion);
+}
+
+[data-style='shadcn'] .semantic-learning-objectives:hover,
+[data-style='shadcn'] .semantic-evidence:hover,
+[data-style='shadcn'] .semantic-invariant:hover,
+[data-style='shadcn'] .semantic-failure-mode:hover,
+[data-style='shadcn'] .semantic-tradeoff:hover,
+[data-style='shadcn'] .semantic-quiz:hover,
+[data-style='shadcn'] .semantic-key-takeaways:hover,
+[data-style='shadcn'] .semantic-framework-model:hover,
+[data-style='shadcn'] .semantic-model-matrix:hover,
+[data-style='shadcn'] .semantic-model-formula:hover,
+[data-style='shadcn'] .semantic-decision-matrix:hover,
+[data-style='shadcn'] .semantic-compare-table:hover,
+[data-style='shadcn'] .semantic-worked-example:hover,
+[data-style='shadcn'] .semantic-data-table:hover,
+[data-style='shadcn'] .semantic-state-machine:hover,
+[data-style='shadcn'] .semantic-metric:hover,
+[data-style='shadcn'] .semantic-code-diff:hover,
+[data-style='shadcn'] .semantic-decision-tree:hover,
+[data-style='shadcn'] .semantic-feedback-loop:hover,
+[data-style='shadcn'] .semantic-chart:hover,
+[data-style='shadcn'] .semantic-figure:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+/* Badges tint to the interactive surface. */
+[data-style='shadcn'] .semantic-tag {
+  transition: background-color var(--shadcn-motion), color var(--shadcn-motion);
+}
+
+[data-style='shadcn'] .semantic-tag:hover {
+  background: var(--bg-hover-soft);
+  color: var(--text-primary);
+}
+
+/* Title tags are plain text, not badges — never tint them. */
+[data-style='shadcn'] .framework-model-head .semantic-tag:hover,
+[data-style='shadcn'] .semantic-widget-head .semantic-tag:hover,
+[data-style='shadcn'] .semantic-references .semantic-tag:hover {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+/* Inner units and step cards warm their edge. */
+[data-style='shadcn'] .framework-model-element:hover,
+[data-style='shadcn'] .model-matrix-cell:hover,
+[data-style='shadcn'] .model-pyramid-level:hover,
+[data-style='shadcn'] .model-funnel-step:hover,
+[data-style='shadcn'] .relation-path-node:hover,
+[data-style='shadcn'] .tradeoff-option:hover,
+[data-style='shadcn'] .semantic-note:hover {
+  border-color: var(--border-medium);
+  background: var(--bg-surface);
+}
+
+[data-style='shadcn'] .flow-step {
+  transition: background-color var(--shadcn-motion), border-color var(--shadcn-motion);
+}
+
+[data-style='shadcn'] .flow-step:hover {
+  border-color: var(--border-medium);
+  background: var(--bg-surface);
+}
+
+/* Tabs summary and data rows answer on the same curve. */
+[data-style='shadcn'] .semantic-tabs summary {
+  transition: color var(--shadcn-motion);
+}
+
+[data-style='shadcn'] .semantic-tabs summary:hover {
+  color: var(--primary);
+}
+
+[data-style='shadcn'] .semantic-decision-matrix tbody tr,
+[data-style='shadcn'] .semantic-compare-table tbody tr {
+  transition: background-color var(--shadcn-motion);
+}
+
+/* -- Code as a card: hairline chassis, a muted divided header and the well set
+      flush inside it, closed by a caption footer. The language tag is an
+      outline badge, and the surface only answers on the shared 150ms curve. -- */
+[data-style='shadcn'] .semantic-code,
+[data-style='shadcn'] .semantic-implementation {
+  gap: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-3);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: border-color var(--shadcn-motion);
+}
+
+[data-style='shadcn'] .semantic-code:hover,
+[data-style='shadcn'] .semantic-implementation:hover {
+  border-color: var(--border-medium);
+}
+
+[data-style='shadcn'] .semantic-code-head {
+  padding: 10px 14px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+[data-style='shadcn'] .semantic-code-title {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+[data-style='shadcn'] .lang-badge {
+  padding: 2px 7px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-1);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+[data-style='shadcn'] .semantic-code > .code-block,
+[data-style='shadcn'] .semantic-implementation > .code-block {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+[data-style='shadcn'] .semantic-code-caption {
+  padding: 8px 14px 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Inside the diff card the caption is a plain note under the panes; the card
+   owns the padding, so the footer rule and its inset would look detached. */
+[data-style='shadcn'] .semantic-code-diff .semantic-code-caption {
+  padding: 0;
+  border-top: 0;
+}
+
+/* ===========================================================================
+   LEARNING / PROVENANCE / DATA — shadcn grammar.
+   Inner units are muted hairline chips, the quiz action is a primary button,
+   provenance reads as secondary badges, and numbers use sans with tight
+   tracking. Everything answers on the shared 150ms curve.
+   =========================================================================== */
+
+/* Worked example: divided rows on the card, a small muted index chip. */
+[data-style='shadcn'] .worked-problem {
+  border-radius: var(--radius-2);
+  background: var(--bg-subtle);
+}
+[data-style='shadcn'] .worked-step { border-top-color: var(--border-subtle); }
+[data-style='shadcn'] .worked-step-marker {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-1);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+[data-style='shadcn'] .worked-step-title { font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.01em; }
+[data-style='shadcn'] .worked-step-reason { border-left-color: var(--border-medium); color: var(--text-muted); }
+[data-style='shadcn'] .worked-step-reason span { color: var(--text-muted); font-weight: 500; }
+
+/* Data table: the shared shadcn table already applies; keep header muted. */
+[data-style='shadcn'] .semantic-data-table .data-table th { font-weight: 500; }
+[data-style='shadcn'] .data-table-caption { color: var(--text-muted); }
+
+/* Behaviour models: muted chips; tone moves to the border, not a left bar. */
+[data-style='shadcn'] .state-node,
+[data-style='shadcn'] .decision-node,
+[data-style='shadcn'] .feedback-node {
+  border: 1px solid var(--border-subtle);
+  border-inline-start-width: 1px;
+  border-radius: var(--radius-2);
+  background: var(--bg-subtle);
+  transition: background-color var(--shadcn-motion), border-color var(--shadcn-motion);
+}
+[data-style='shadcn'] .state-node.is-initial { border-color: var(--accent-emerald); }
+[data-style='shadcn'] .state-node.is-terminal { border-color: var(--accent-rose); }
+[data-style='shadcn'] .decision-branch.tone-success > .decision-node { border-color: var(--accent-emerald); }
+[data-style='shadcn'] .decision-branch.tone-warn > .decision-node { border-color: var(--accent-amber); }
+[data-style='shadcn'] .decision-branch.tone-danger > .decision-node { border-color: var(--accent-rose); }
+[data-style='shadcn'] .decision-question { border-radius: var(--radius-2); background: var(--bg-subtle); }
+[data-style='shadcn'] .decision-children { border-left-style: solid; border-left-color: var(--border-subtle); }
+[data-style='shadcn'] .decision-outcome { font-family: var(--font-sans); font-weight: 600; }
+[data-style='shadcn'] .state-machine-transitions li { border-bottom-color: var(--border-subtle); }
+
+/* Quiz: a primary action button and a muted answer panel. */
+[data-style='shadcn'] .quiz-question { font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.01em; }
+[data-style='shadcn'] .quiz-toggle {
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-2);
+  background: var(--primary);
+  color: var(--on-accent);
+  font-weight: 500;
+  transition: background-color var(--shadcn-motion), border-color var(--shadcn-motion);
+}
+[data-style='shadcn'] .quiz-toggle:hover { background: var(--primary-light); border-color: var(--primary-light); }
+[data-style='shadcn'] .quiz-answer {
+  border: 1px solid var(--border-subtle);
+  border-inline-start-width: 1px;
+  border-radius: var(--radius-2);
+  background: var(--bg-subtle);
+}
+
+/* Provenance: secondary badges. */
+[data-style='shadcn'] .semantic-source { border-radius: 9999px; background: var(--bg-subtle); }
+[data-style='shadcn'] .semantic-confidence { border-radius: var(--radius-2); background: var(--bg-surface); }
+[data-style='shadcn'] .confidence-badge { border-radius: 9999px; background: var(--bg-subtle); }
+[data-style='shadcn'] .confidence-high .confidence-badge { background: color-mix(in srgb, var(--accent-emerald) 14%, var(--bg-subtle)); }
+[data-style='shadcn'] .confidence-medium .confidence-badge { background: color-mix(in srgb, var(--accent-amber) 14%, var(--bg-subtle)); }
+[data-style='shadcn'] .confidence-low .confidence-badge { background: color-mix(in srgb, var(--accent-rose) 14%, var(--bg-subtle)); }
+
+/* Metric: sans numerals, tight tracking. */
+[data-style='shadcn'] .metric-value { font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.03em; }
+
+/* Term popover and code diff. */
+[data-style='shadcn'] .semantic-term { border-bottom-style: solid; border-bottom-color: var(--border-medium); }
+[data-style='shadcn'] .term-popover { border-radius: var(--radius-2); box-shadow: var(--shadow-md); }
+[data-style='shadcn'] .code-diff-label { font-weight: 500; }
+
+/* New inner units join the shared fade-in beat. */
+[data-style='shadcn'] .worked-step,
+[data-style='shadcn'] .state-node,
+[data-style='shadcn'] .decision-node,
+[data-style='shadcn'] .feedback-node,
+[data-style='shadcn'] .state-machine-transitions li,
+[data-style='shadcn'] .data-table tbody tr {
+  animation: ca-fade var(--shadcn-motion) backwards;
+}
+
+/* -- Extension components: the same card chassis, a hairline alert quote, and
+      a secondary-badge review stamp. -- */
+[data-style='shadcn'] .semantic-checklist,
+[data-style='shadcn'] .semantic-property-list,
+[data-style='shadcn'] .semantic-tree {
+  margin: 16px 0;
+  padding: 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-3);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+[data-style='shadcn'] .semantic-code-tabs { margin: 16px 0; }
+[data-style='shadcn'] .code-tabs { border-radius: var(--radius-3); box-shadow: var(--shadow-sm); }
+[data-style='shadcn'] .code-tabs summary { font-family: var(--font-sans); font-weight: 600; }
+
+[data-style='shadcn'] .semantic-quote {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-inline-start: 1px solid var(--border-subtle);
+  border-radius: var(--radius-3);
+  background: var(--bg-surface);
+}
+
+[data-style='shadcn'] .checklist-item,
+[data-style='shadcn'] .property-list,
+[data-style='shadcn'] .tree-node { border-radius: var(--radius-2); }
+[data-style='shadcn'] .checklist-item { border-color: transparent; background: var(--bg-subtle); }
+[data-style='shadcn'] .property-name { background: var(--bg-subtle); font-family: var(--font-mono); }
+[data-style='shadcn'] .semantic-last-reviewed { border: 0; border-radius: 9999px; background: var(--bg-subtle); }

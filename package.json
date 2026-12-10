@@ -1,5 +1,5 @@
 {
-  "name": "concept-atlas",
+  "name": "dense-explain",
   "version": "4.3.0",
   "description": "基于 MDX 的概念缩放式知识讲解模板",
   "type": "module",
@@ -13,8 +13,8 @@
     "test": "node --test \"test/**/*.test.mjs\"",
     "sync": "node scripts/sync-template.mjs",
     "check:sync": "node scripts/sync-template.mjs --check",
-    "format": "prettier --write \"src/**/*.{js,jsx}\" \"scripts/**/*.mjs\" \"test/**/*.mjs\" \"packages/concept-atlas-dense-explain/bin/**/*.mjs\" \"*.js\" && npm run sync",
-    "format:check": "prettier --check \"src/**/*.{js,jsx}\" \"scripts/**/*.mjs\" \"test/**/*.mjs\" \"packages/concept-atlas-dense-explain/bin/**/*.mjs\" \"*.js\"",
+    "format": "prettier --write \"src/**/*.{js,jsx}\" \"scripts/**/*.mjs\" \"test/**/*.mjs\" \"packages/dense-explain/bin/**/*.mjs\" \"*.js\" && npm run sync",
+    "format:check": "prettier --check \"src/**/*.{js,jsx}\" \"scripts/**/*.mjs\" \"test/**/*.mjs\" \"packages/dense-explain/bin/**/*.mjs\" \"*.js\"",
     "build": "npm run validate && node scripts/build.mjs",
     "preview": "vite preview"
   },

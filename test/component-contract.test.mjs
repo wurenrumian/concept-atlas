@@ -60,31 +60,6 @@ test('Grid column counts have real CSS rules', () => {
   }
 });
 
-test('atlas defaults match the direct-render component headings', async () => {
-  const React = await import('react');
-  const Components = await import('../src/components/index.js');
-  const { extractConceptData } = await import('../src/model/normalize-content.js');
-  const page = React.createElement(
-    Components.ExplainPage,
-    { id: 'p', title: '标题', summary: '摘要' },
-    React.createElement(
-      Components.ConceptGraph,
-      { root: 'root' },
-      React.createElement(
-        Components.ConceptNode,
-        { id: 'root', title: '根', level: 'L0', summary: '根' },
-        React.createElement(Components.Implementation, null, 'code'),
-        React.createElement(Components.Boundary, null, '边界'),
-        React.createElement(Components.Counterexample, null, '反例')
-      )
-    )
-  );
-  const node = extractConceptData(page).nodes[0];
-  assert.equal(node.implementation.title, '实现代码');
-  assert.equal(node.boundaries[0].title, '边界与约束');
-  assert.equal(node.counterexamples[0].title, '反例与误区');
-});
-
 test('RelationPath, DecisionTree and StateMachine render their documented fields', async () => {
   const React = await import('react');
   const { RelationPath, DecisionTree, StateMachine } = await import('../src/components/index.js');

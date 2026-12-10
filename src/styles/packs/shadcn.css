@@ -62,15 +62,6 @@
 }
 
 /* Mermaid (Pele) / RelationMap inside the explorer grid carry their own chassis rule. */
-[data-style='shadcn'] .draft-board .semantic-grid > .semantic-mermaid,
-[data-style='shadcn'] .draft-board .semantic-grid > .semantic-relation-map {
-  margin: 0;
-  padding: 16px;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-3);
-  background: var(--bg-surface);
-  box-shadow: var(--shadow-sm);
-}
 
 /* -- Card header: sans, medium weight, separated by a hairline; meta in mono. -- */
 [data-style='shadcn'] .framework-model-head,
@@ -327,17 +318,7 @@
 }
 
 /* -- Explorer chrome: every surface keeps a single flat shadow. -- */
-[data-style='shadcn'] .concept-hero-card,
-[data-style='shadcn'] .node-block,
-[data-style='shadcn'] .subnode-card,
-[data-style='shadcn'] .panel-rel-card,
-[data-style='shadcn'] .code-block,
-[data-style='shadcn'] .inline-inspector {
-  box-shadow: var(--shadow-sm);
-}
-
-[data-style='shadcn'] .draft-board .concept-hero-card,
-[data-style='shadcn'] .draft-board .node-block {
+[data-style='shadcn'] .code-block {
   box-shadow: var(--shadow-sm);
 }
 
@@ -384,28 +365,8 @@
 /* -- Motion: quick and mechanical on shadcn's 150ms curve. Cards rise, badges,
       rows and inner units fade in on the same beat, revealed bodies unfold.
       No transforms on hover, no bounce. -- */
-[data-style='shadcn'] .continuous-header,
-[data-style='shadcn'] .concept-hero-card,
-[data-style='shadcn'] .content-blocks > *,
-[data-style='shadcn'] .continuous-section > * {
+[data-style='shadcn'] .continuous-header, [data-style='shadcn'] .continuous-section > * {
   animation: ca-rise var(--shadcn-motion) backwards;
-}
-
-[data-style='shadcn'] :is(
-  .subnode-card,
-  .framework-model-element,
-  .model-matrix-cell,
-  .model-pyramid-level,
-  .model-funnel-step,
-  .tradeoff-option,
-  .semantic-flow-steps > .flow-step,
-  .relation-path-node,
-  .relation-map-row,
-  .reference-item,
-  .semantic-decision-matrix tbody tr,
-  .semantic-compare-table tbody tr
-) {
-  animation: ca-fade var(--shadcn-motion) backwards;
 }
 
 [data-style='shadcn'] .semantic-tabs details > div {

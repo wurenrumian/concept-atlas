@@ -19,10 +19,10 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const read = (...parts) => readFileSync(path.join(repoRoot, ...parts), 'utf8');
 
 const componentsSource = read('src', 'components', 'MDXComponents.jsx');
-const catalogue = read('skills', 'concept-atlas-dense-explain', 'references', 'components.md');
-const diagnostics = read('skills', 'concept-atlas-dense-explain', 'references', 'diagnostics.md');
-const skill = read('skills', 'concept-atlas-dense-explain', 'SKILL.md');
-const cli = read('skills', 'concept-atlas-dense-explain', 'references', 'cli.md');
+const catalogue = read('skills', 'dense-explain', 'references', 'components.md');
+const diagnostics = read('skills', 'dense-explain', 'references', 'diagnostics.md');
+const skill = read('skills', 'dense-explain', 'SKILL.md');
+const cli = read('skills', 'dense-explain', 'references', 'cli.md');
 const skillDocs = `${skill}\n${cli}`;
 
 function objectPatternProps(pattern) {
@@ -85,9 +85,7 @@ function componentSignatures() {
   return { signatures, arrayDefaults };
 }
 
-// These fields are consumed by normalize-content.js / NodeExplorer rather than
-// by the ConceptNode render function, but they are valid public MDX props.
-const MODEL_ONLY_PROPS = { ConceptNode: ['summary', 'kind', 'input', 'output'] };
+const MODEL_ONLY_PROPS = {};
 
 function authorApi() {
   const { signatures } = componentSignatures();
@@ -235,7 +233,7 @@ test('every skin and style pack is named in the skill references', () => {
 test('the skill keeps its identity, scope, and progressive-disclosure pointers', () => {
   const front = skill.match(/^---\n([\s\S]*?)\n---/);
   assert.ok(front, 'SKILL.md has no frontmatter');
-  assert.match(front[1], /^name: concept-atlas-dense-explain$/m);
+  assert.match(front[1], /^name: dense-explain$/m);
   const description = front[1].match(/^description: (.+)$/m)?.[1] ?? '';
   assert.ok(description.length > 80, 'description is too short to trigger reliably');
   assert.ok(description.length <= 700, 'description is too long to scan as trigger metadata');
@@ -247,11 +245,7 @@ test('the skill keeps its identity, scope, and progressive-disclosure pointers',
   assert.match(skill, /references\/cli\.md/, 'SKILL.md should route CLI details to its reference');
   assert.match(catalogue, /reserved data attributes with no current visual or model effect/);
   assert.match(diagnostics, /error\|warn line:column CODE message/);
-  assert.match(
-    skill,
-    /--mode atlas\|scroll --json/,
-    'JSON validation should keep the selected mode'
-  );
+  assert.match(skill, /--mode scroll --json/, 'JSON validation should keep the selected mode');
   assert.match(
     skill,
     /diagrams need no chart CDN/i,

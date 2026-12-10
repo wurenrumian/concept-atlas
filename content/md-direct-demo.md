@@ -26,7 +26,7 @@ summary: 一篇普通 Markdown 文档如何被确定性地升级为横排密的�
 | 资源 | 入口 |
 | --- | --- |
 | 官方站 | [example.com](https://example.com) |
-| 仓库 | [concept-atlas](https://github.com/wurenrumian/concept-atlas) |
+| 仓库 | [concept-atlas](https://github.com/wurenrumian/dense-explain) |
 
 ## 有序列表变成横向步骤条
 

@@ -1,0 +1,213 @@
+{/* 按需检索：只搜索本次要使用的组件名并阅读附近示例，不要通读本文件。 */}
+<ScrollDocument spacing="comfortable" fontSize="normal">
+  <ScrollHeader title="Dense Explain 连续阅读指南" label="连续阅读 · 组件参考">同一套语义组件可以脱离图谱和节点面板，按传统文档流连续阅读。本页同时是一份可运行的组件参考：每一节演示一个组件家族，正文保持高信息密度，模型在需要比较、推导或收敛时占满可用宽度。</ScrollHeader>
+
+  <ScrollSection title="先识别推理结构">
+    <ScrollProse>模型不是内容的装饰。它们分别处理并列要素、二维定位、变量关系、论证层级和筛选过程。先确认关系形状，读者才能用最短路径验证结论。</ScrollProse>
+    <LearningObjectives items={['按关系形状选择组件', '把结论与证据分开表达', '让每个区块承担不同的认知任务']} />
+    <KeyQuestion>我这一节要表达的是一个事实、一种关系，还是一种组织信息的结构？</KeyQuestion>
+    <ScrollGrid columns="3">
+      <FrameworkModel title="对象" type="elements" elements={[{title:'系统',description:'明确正在判断什么'},{title:'边界',description:'确定讨论范围'}]} />
+      <FrameworkModel title="约束" type="elements" elements={[{title:'时间',description:'决策窗口与反馈周期'},{title:'资源',description:'人力、预算和技术限制'}]} />
+      <FrameworkModel title="证据" type="elements" elements={[{title:'行为',description:'真实使用与任务结果'},{title:'数据',description:'可重复检查的观察'}]} />
+    </ScrollGrid>
+  </ScrollSection>
+
+  <ScrollSection title="在二维关系中定位选择">
+    <ScrollProse>当候选方案同时受两个变量约束时，矩阵比线性列表更容易暴露优先级。</ScrollProse>
+    <ScrollGrid columns="2">
+      <MatrixModel title="影响 / 成本矩阵" xLabel="实施成本" yLabel="预期影响" cells={[{title:'优先投入',description:'高影响 / 低成本',tone:'success'},{title:'审慎评估',description:'高影响 / 高成本',tone:'warn'},{title:'快速验证',description:'低影响 / 低成本'},{title:'暂缓处理',description:'低影响 / 高成本',tone:'danger'}]} />
+      <Stack gap="md">
+        <Insight title="先做什么">优先验证高影响、低成本的选择，再为高成本方案准备证据。</Insight>
+        <Callout title="阅读判断">矩阵只帮助定位，不替代成本估算或影响验证。</Callout>
+        <NoteGrid notes={[{title:'输入',content:'候选方案与约束'},{title:'输出',content:'下一轮验证顺序'}]} />
+      </Stack>
+    </ScrollGrid>
+  </ScrollSection>
+
+  <ScrollSection title="把假设压缩为可讨论的关系">
+    <ScrollProse>公式适合表达变量之间明确的加减乘除关系；当关系涉及概率或增长时，用 MathBlock 保留推导。</ScrollProse>
+    <ScrollGrid columns="2">
+      <FormulaModel title="用户价值" formula="用户价值 = 新体验 - 旧体验 - 替换成本" variables={[{symbol:'新体验',description:'方案带来的增量收益'},{symbol:'旧体验',description:'现有替代方案的价值'},{symbol:'替换成本',description:'学习、迁移和风险'}]} />
+      <MathBlock title="复利增长" formula="V_t = V_0 \cdot (1 + r)^t" variables={[{symbol:'V_0',description:'初始价值'},{symbol:'r',description:'每期增长率'},{symbol:'t',description:'期数'}]} />
+    </ScrollGrid>
+    <ScrollProse>行内符号同样可用，例如年化收益约为 <Math formula="r_{\text{ann}} = (1 + r)^{12} - 1" />。</ScrollProse>
+  </ScrollSection>
+
+  <ScrollSection title="用图表观察趋势与占比">
+    <ScrollProse>当数据是连续的、有序的，图表比表格更快暴露趋势和分布。</ScrollProse>
+    <ScrollGrid columns="2">
+      <Chart title="各阶段耗时" type="bar" unit="小时" data={[{label:'收集',value:6},{label:'分析',value:14},{label:'验证',value:9},{label:'落地',value:4}]} />
+      <Chart title="时间去向" type="pie" data={[{label:'实现',value:45},{label:'调试',value:25},{label:'沟通',value:20},{label:'文档',value:10}]} />
+    </ScrollGrid>
+    <Chart title="四周留存趋势" type="line" labels={['第1周','第2周','第3周','第4周']} series={[{name:'留存率',values:[100,72,58,49]},{name:'活跃度',values:[100,64,52,40]}]} />
+  </ScrollSection>
+
+  <ScrollSection title="把命令与代码放进正文">
+    <ScrollProse>CodeBlock 承载命令行、配置或伪代码。它不依附于某个概念节点，可以出现在任何章节；需要逐行讲解时打开行号，长行过多时可以折行。</ScrollProse>
+    <CodeBlock language="bash" title="本地校验与预览" caption="CodeBlock 复用模板的代码表面，因此自动跟随当前皮肤与组件风格。" lineNumbers>{`npm run validate
+npm run sync
+npm run dev`}</CodeBlock>
+    <CodeBlock language="javascript" title="语义优先" wrap>{`const explain = concept => concept.mechanism ?? concept.definition ?? concept.overview;`}</CodeBlock>
+  </ScrollSection>
+
+  <ScrollSection title="组织证据，再收敛到行动">
+    <ScrollGrid columns="3">
+      <PyramidModel title="论证层级" levels={[{title:'结论',description:'读者需要带走的判断'},{title:'理由',description:'支撑判断的关键分组'},{title:'证据',description:'事实、数据与案例'}]} />
+      <FunnelModel title="决策过程" steps={[{title:'收集',description:'汇集候选信息'},{title:'筛选',description:'排除不满足约束的项'},{title:'验证',description:'检查关键假设'},{title:'行动',description:'形成下一步决策'}]} />
+      <Tradeoff title="输出质量" options={[{name:'压缩结论',benefit:'阅读快',cost:'上下文少',when:'总览'},{name:'保留证据',benefit:'可追溯',cost:'阅读长',when:'关键决策'}]} />
+    </ScrollGrid>
+  </ScrollSection>
+
+  <ScrollSection title="把讲解补成学习闭环">
+    <ScrollProse>讲解不应只给结论。WorkedExample 记录每一步的理由，Quiz 触发主动回忆，KeyTakeaways 在结尾压缩真正要带走的部分。</ScrollProse>
+    <WorkedExample title="一次动态库加载失败的完整追踪" problem="程序编译成功却在启动时退出，需要逐步定位而不是直接猜测。">
+      <Step number="1" title="确认格式与架构" reason="格式或架构不匹配会让加载器直接拒绝文件">file app && readelf -h app</Step>
+      <Step number="2" title="检查直接依赖" reason="排除共享库缺失这一最常见原因">ldd app</Step>
+      <Step number="3" title="核对搜索路径" reason="依赖存在但不在加载器搜索路径上同样会失败">echo $LD_LIBRARY_PATH</Step>
+    </WorkedExample>
+    <Quiz question="哪个阶段负责解析跨文件符号？" answer="链接阶段" tone="success">
+      链接器把目标文件中的未定义引用与其他目标文件或库中的定义匹配起来，装载阶段只做重定位。
+    </Quiz>
+    <KeyTakeaways items={['每一步都要给出理由，而不只是结果', '自测用于主动回忆，而不是装饰', '结尾要点应压缩，而不是复述正文']} />
+  </ScrollSection>
+
+  <ScrollSection title="标注来源、置信度与术语">
+    <ScrollProse>同一句话的权威性并不相同。用 Source 标出来源类型，用 Confidence 标出确信程度，用 Term 在行内解释术语，读者才能判断该信多少。</ScrollProse>
+    <Confidence level="high" basis="规范定义 + 实测复现">
+      ELF 的装载语义由规范定义<Source kind="spec" label="System V ABI" href="https://refspecs.linuxfoundation.org/elf/gabi4+/contents.html" />，而非某个实现的约定。
+    </Confidence>
+    <Confidence level="medium" basis="单次压测，样本有限">
+      缺页<Term name="缺页异常">访问未驻留内存页时由 MMU 触发的可恢复异常</Term>是延迟波动的主要来源。
+    </Confidence>
+  </ScrollSection>
+
+  <ScrollSection title="中立数据与行为模型" wide>
+    <ScrollProse>DataTable 承载没有比较立场的数据，Metric 给出头条数字，StateMachine、DecisionTree 和 FeedbackLoop 表达状态、分支与回路这三种 Flow 覆盖不了的结构。</ScrollProse>
+    <DataTable title="三种异常对比" caption="同一现象可能来自不同层次，先分类再定位。" headers={['异常', '触发条件', '典型信号']} rows={[['缺页', '访问未驻留页', '可恢复'], ['段错误', '非法地址访问', 'SIGSEGV'], ['除零', '整数除以零', 'SIGFPE']]} />
+    <ScrollGrid columns="3">
+      <Metric label="P99 延迟" value="128" unit="ms" delta="-18%" trend="down" note="相对上一版本。" />
+      <Metric label="可用性" value="99.95" unit="%" delta="+0.02%" trend="up" note="近 30 天。" />
+      <Metric label="错误率" value="0.7" unit="%" delta="+0.3%" trend="up" note="需要关注。" />
+    </ScrollGrid>
+    <StateMachine title="进程状态" initial="new" states={[{id:'new',label:'新建'},{id:'ready',label:'就绪'},{id:'running',label:'运行'},{id:'done',label:'终止',terminal:true}]} transitions={[{from:'new',to:'ready',event:'admit'},{from:'ready',to:'running',event:'dispatch'},{from:'running',to:'ready',event:'preempt'},{from:'running',to:'done',event:'exit'}]} />
+    <ScrollGrid columns="2">
+      <DecisionTree title="先看哪一层" question="页面没有渲染，先排查哪一层？" branches={[{condition:'有构建错误',outcome:'先修构建',tone:'danger'},{condition:'构建通过',outcome:'检查运行时',branches:[{condition:'组件抛错',outcome:'看错误边界',tone:'warn'},{condition:'数据为空',outcome:'检查数据来源',tone:'info'}]}]} />
+      <FeedbackLoop title="缓存命中回路" type="reinforcing" nodes={[{label:'命中率上升',description:'更多请求由缓存服务'},{label:'后端压力下降',description:'响应更快'},{label:'体验提升',description:'更多请求进入'}]} />
+    </ScrollGrid>
+  </ScrollSection>
+
+  <ScrollSection title="展示代码改动">
+    <ScrollProse>CodeDiff 把改动前后并排呈现，适合讲解一次修复或重构；它与单块的 CodeBlock 互补。</ScrollProse>
+    <CodeDiff language="javascript" title="避免空值崩溃" before={`const name = user.profile.name;`} after={`const name = user?.profile?.name ?? '匿名';`} caption="可选链与空值合并把运行时错误前移为可预期的默认值。" />
+  </ScrollSection>
+
+  <ScrollSection title="补充配图与出处">
+    <ScrollProse>配图和引用让讲解从断言变成可追溯的论述<Cite id="tufte1983" />。图片默认保持外链（`--inline-assets` 可全部内联），给图一个 id 后正文可用 <FigureRef id="zoom-scale" /> 自动引用编号。</ScrollProse>
+    <Figure id="zoom-scale" src="./assets/sample-diagram.svg" alt="概念缩放示意" caption="概念缩放：同一主题可以从 L0 全局逐层下钻到 L4 边界反例。" />
+    <ScrollGrid columns="2">
+      <DecisionMatrix title="需要确认" headers={['变量','检查']} rows={[['新体验','是否改善核心任务'],['旧体验','能否满足需求'],['替换成本','迁移是否可接受']]} />
+      <Compare items={[{label:'连续阅读',rows:['信息密度','适用场景'],values:['高','按章节论证']},{label:'概念图谱',rows:['信息密度','适用场景'],values:['中','概念下钻']}]} />
+    </ScrollGrid>
+  </ScrollSection>
+
+  <ScrollSection title="保留可追溯性与验证入口">
+    <Evidence command="npm run validate" observes="确认内容结构完整，再把关键结论连接回原始证据。" />
+    <Invariant title="组件契约">语义组件表达知识，模板负责布局；内容不直接写 CSS、坐标或 SVG。</Invariant>
+    <FailureMode symptom="页面看似完整但难以使用" cause="节点缺少摘要、边界或关系" evidence="检查是否只有一段泛化说明" remedy="补充证据与下钻入口" />
+    <Insight title="核心原则">选择组件是为了让关系更容易被检验，不是为了把阅读页面做成一组不同样式的卡片。</Insight>
+  </ScrollSection>
+
+  <ScrollSection title="附录：折叠、布局与关系可视化">
+    <Tabs items={[{label:'结论',content:'先展示最重要的判断。'},{label:'证据',content:'再展开可验证依据。'}]} />
+    <Details summary="展开更多">Details 将次要信息收起，避免首屏过载。</Details>
+    <ScrollGrid columns="2">
+      <Flow steps={['输入', '组织', '渲染', '验证']} />
+      <Timeline events={[{label:'T0',content:'定义目标'},{label:'T1',content:'选择模型'},{label:'T2',content:'验证结果'}]} />
+    </ScrollGrid>
+    <Columns>
+      <Split ratio="1fr 1fr">
+        <Callout title="左列">结论与定义。</Callout>
+        <Callout title="右列">证据与边界。</Callout>
+      </Split>
+    </Columns>
+    <ScrollGrid columns="2">
+      <Mermaid title="组件协作流" width="100%" height="220px" chart={`flowchart LR
+  A[MDX 内容] --> B[语义组件]
+  B --> C[数据模型]
+  C --> D[节点探索]
+  C --> E[关系图谱]
+  style A fill:#172554,stroke:#38bdf8,color:#e0f2fe
+  style E fill:#14532d,stroke:#34d399,color:#ecfdf5`} />
+      <RelationPath title="阅读路径" steps={[{level:'L0',node:'总览',note:'建立直觉',tone:'info'},{level:'L1',node:'机制',note:'理解过程',tone:'success'},{level:'L2',node:'边界',note:'检查反例',tone:'warn'}]} />
+    </ScrollGrid>
+    <RelationMap title="关系速览" items={[{from:'MDX',type:'produces',to:'图谱',note:'生成关系图'},{from:'节点',type:'uses',to:'Mermaid',note:'展示局部流程'}]} />
+  </ScrollSection>
+
+  <ScrollSection title="附录：大图的框内适配与放大阅读">
+    <ScrollProse>较大的流程图会被等比收进框内，而不是画出边框。点击图面或标题栏的「放大阅读」可以打开全屏视图，用滚轮缩放、拖拽平移、Esc 关闭。</ScrollProse>
+    <Mermaid title="图谱生成管线" width="100%" height="360px" chart={`flowchart TD
+  S[MDX 源文件] --> P[解析与校验]
+  P --> G[概念图谱]
+  P --> F[图表与公式]
+  G --> D[节点探索]
+  G --> R[关系图谱]
+  D --> M[Mermaid 局部流程图]
+  R --> M
+  F --> M
+  M --> Z[框内自适应缩放]
+  Z --> O[点击放大阅读]
+  O --> W[拖拽平移]
+  O --> K[滚轮缩放]
+  O --> E[Esc 关闭]
+  style S fill:#172554,stroke:#38bdf8,color:#e0f2fe
+  style Z fill:#14532d,stroke:#34d399,color:#ecfdf5
+  style O fill:#78350f,stroke:#fbbf24,color:#fffbeb`} />
+    <ScrollGrid columns="2">
+      <Mermaid title="窄栏中的纵向长图" width="100%" height="220px" chart={`flowchart TD
+  A[读取] --> B[解析]
+  B --> C[建模]
+  C --> D[渲染]
+  D --> E[校验]
+  E --> F[发布]
+  F --> G[归档]
+  G --> H[复盘]`} />
+      <RelationPath title="阅读路径" steps={[{level:'L0',node:'总览',note:'建立直觉',tone:'info'},{level:'L1',node:'机制',note:'理解过程',tone:'success'},{level:'L2',node:'边界',note:'检查反例',tone:'warn'}]} />
+    </ScrollGrid>
+  </ScrollSection>
+
+  <ScrollSection title="扩展组件：引用、清单、规格与结构">
+    <ScrollProse>以下组件补齐了引用、验证清单、规格表、显式层级与代码注解的表达缺口。</ScrollProse>
+    <Quote author="Donald Knuth" source="Literate Programming">程序首先是写给人读的，只是顺便让机器执行。</Quote>
+    <LastReviewed date="2026-09-29" by="架构组" note="随 ABI 变更重审" />
+    <Checklist title="上线前验证" items={[{text:'依赖已锁定',status:'pass'},{text:'压测通过',status:'fail',note:'P99 仍超标 12%'},{text:'回滚脚本演练',status:'todo'},{text:'灰度范围确认',status:'unknown'}]} />
+    <ScrollGrid columns="2">
+      <TreeView title="模块结构" items={[{label:'core',description:'内核',children:[{label:'scheduler'},{label:'memory',children:[{label:'allocator'}]}]}]} />
+      <PropertyList title="运行时参数" items={[{name:'heap',value:'4Gi',note:'按峰值负载预留'},{name:'gc',value:'zgc'},{name:'timeout',value:'30s'}]} />
+    </ScrollGrid>
+    <CodeTabs title="同一逻辑的两种写法" items={[{label:'JavaScript',language:'javascript',code:'const sum = ns.reduce((a, n) => a + n, 0);'},{label:'Rust',language:'rust',code:'let sum: i64 = ns.iter().sum();'}]} />
+    <AnnotatedCode language="bash" title="定位动态链接问题" code={`ldd app
+readelf -d app | head`} notes={[{line:1,text:'列出动态依赖，缺失项会显示 not found'},{line:2,text:'确认 .dynamic 段与 SONAME'}]} />
+  </ScrollSection>
+
+  <ScrollSection title="附录：Markdown 直转生成的页面" wide>
+    <ScrollProse>现成的 `.md` 文件无需先手写成语义化 MDX：CLI 的结构化直转会按标题与块形状生成本节这样的页面——H2 变章节、纯文本表格变整宽 `DataTable`（章节自动 `wide` 突破阅读柱）、有序短列表变 `Flow`、任务列表变 `Checklist`、平行短列表变双列卡片、引用块变 `Quote`、代码与 mermaid 围栏变 `CodeBlock` 与 `<Mermaid>`。形状不确定的块保真回落正文。`npx dense-explain notes.md` 即为本页同款管线，`--plain` 只关掉结构升级。</ScrollProse>
+    <DataTable title="直转示例：发布构建耗时" caption="纯文本单元格的表格升级为整宽 DataTable。" headers={['步骤', '命令', '典型耗时']} rows={[['校验', 'validate', '约 0.1s'], ['构建', 'build', '约 15s'], ['内联资源', '--inline-assets', '随图片体积']]} />
+    <Flow title="直转流水线" steps={[{title:'解析标题',description:'frontmatter 与 H1 定页眉，H2 定章节'},{title:'块级升级',description:'表格、列表、围栏按形状判据变组件'},{title:'保真回落',description:'其余块原样进正文排版'},{title:'校验构建',description:'生成页走同一条校验与单文件构建'}]} />
+    <ScrollGrid columns="2">
+      <Definition>**平行短列表 → 双列卡片**：每项一张卡，横向密度来自并排而不是堆叠。</Definition>
+      <Definition>**长段落留在阅读柱**：密度是每块挣来的，不硬压。</Definition>
+    </ScrollGrid>
+    <Checklist title="直转产物自检" items={[{text:'标题与 H1 不重复出现',status:'pass'},{text:'`--plain` 输出无组件升级',status:'pass'},{text:'同目录 .md 链接改写为 .html',status:'todo'}]} />
+    <Quote author="直转约定">确定性转换只重排形状，不改写主张。</Quote>
+    <Mermaid title="直转流水线" chart={`flowchart LR
+  A[Markdown 输入] --> B[标题映射]
+  B --> C[块级结构升级]
+  C --> D[保真回落正文]
+  D --> E[校验与构建]}`} />
+  </ScrollSection>
+
+  <ScrollSection title="参考文献">
+    <References title="本页引用" items={[{id:'tufte1983',authors:'Tufte, E. R.',year:'1983',title:'The Visual Display of Quantitative Information',source:'Graphics Press',note:'关于以图形压缩与呈现证据的经典论述。'}]} />
+  </ScrollSection>
+</ScrollDocument>

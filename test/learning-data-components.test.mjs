@@ -212,9 +212,9 @@ test('every new component is restated in each style pack', async () => {
 
 test('the validator accepts every new component and its array props', async () => {
   const { validateMdxSource } = await import('../src/model/validate-content.js');
-  const source = `<ExplainPage id="p" title="T" summary="S">
-  <ConceptGraph root="root">
-    <ConceptNode id="root" title="根" level="L0" summary="根">
+  const source = `<ScrollDocument>
+  <ScrollHeader title="T">intro</ScrollHeader>
+  <ScrollSection title="S">
       <WorkedExample title="推演"><Step number="1" reason="因为">动作</Step></WorkedExample>
       <DataTable headers={['a']} rows={[['b']]} />
       <StateMachine states={[{id:'a'}]} transitions={[{from:'a',to:'a'}]} />
@@ -227,12 +227,11 @@ test('the validator accepts every new component and its array props', async () =
       <Source kind="spec" label="s" />
       <Confidence level="high">c</Confidence>
       <Term name="t">d</Term>
-    </ConceptNode>
-  </ConceptGraph>
-</ExplainPage>`;
+  </ScrollSection>
+</ScrollDocument>`;
   const result = validateMdxSource(source);
   const codes = result.diagnostics.map(item => item.code);
-  assert.equal(result.carrier, 'atlas');
+  assert.equal(result.carrier, 'scroll');
   assert.ok(
     !codes.includes('UNKNOWN_COMPONENT'),
     `unexpected unknown component: ${codes.join(', ')}`
@@ -243,11 +242,10 @@ test('the validator accepts every new component and its array props', async () =
   );
 });
 
-const atlas = body =>
-  `<ExplainPage id="p" title="T" summary="S">\n  <ConceptGraph root="root">\n${body}\n  </ConceptGraph>\n</ExplainPage>`;
+const doc = body =>
+  `<ScrollDocument>\n  <ScrollHeader title="T">intro</ScrollHeader>\n  <ScrollSection title="S">\n${body}\n  </ScrollSection>\n</ScrollDocument>`;
 const warningsOf = result =>
   result.diagnostics.filter(item => item.severity === 'warning').map(item => item.code);
-const codesOf = result => result.diagnostics.map(item => item.code);
 
 test('new array props warn on a string and pass on an array', async () => {
   const { validateMdxSource } = await import('../src/model/validate-content.js');
@@ -263,94 +261,17 @@ test('new array props warn on a string and pass on an array', async () => {
     ['FeedbackLoop', 'nodes']
   ];
   for (const [name, prop] of props) {
-    const bad = validateMdxSource(atlas(`<${name} ${prop}="nope" />`));
+    const bad = validateMdxSource(doc(`<${name} ${prop}="nope" />`));
     assert.ok(
       warningsOf(bad).includes('PROP_EXPECTS_ARRAY'),
       `${name}.${prop} should warn on a string`
     );
-    const good = validateMdxSource(atlas(`<${name} ${prop}={[]} />`));
+    const good = validateMdxSource(doc(`<${name} ${prop}={[]} />`));
     assert.ok(
       !warningsOf(good).includes('PROP_EXPECTS_ARRAY'),
       `${name}.${prop} should accept an array`
     );
   }
-});
-
-test('a node whose only substance is a new component is not flagged empty', async () => {
-  const { validateMdxSource } = await import('../src/model/validate-content.js');
-  const bodies = [
-    '<WorkedExample title="t"><Step number="1">a</Step></WorkedExample>',
-    '<DataTable headers={["a"]} rows={[["b"]]} />',
-    '<StateMachine states={[{id:"a"}]} transitions={[{from:"a",to:"a"}]} />',
-    '<Quiz question="q" answer="a" />',
-    '<KeyTakeaways items={["x"]} />',
-    '<Metric label="l" value="1" />',
-    '<CodeDiff before="a" after="b" />',
-    '<DecisionTree branches={[{condition:"c",outcome:"o"}]} />',
-    '<FeedbackLoop nodes={[{label:"n"}]} />'
-  ];
-  for (const body of bodies) {
-    const source = atlas(
-      `<ConceptNode id="root" title="根" level="L0" summary="根">${body}</ConceptNode>`
-    );
-    assert.ok(
-      !codesOf(validateMdxSource(source)).includes('NODE_NO_CORE_CONTENT'),
-      `${body} should count as core content`
-    );
-  }
-});
-
-test('new components inside a node are kept as renderable custom sections', async () => {
-  const React = await import('react');
-  const C = await import('../src/components/index.js');
-  const { extractConceptData } = await import('../src/model/normalize-content.js');
-  const page = React.createElement(
-    C.ExplainPage,
-    { id: 'p', title: 'T', summary: 'S' },
-    React.createElement(
-      C.ConceptGraph,
-      { root: 'root' },
-      React.createElement(
-        C.ConceptNode,
-        { id: 'root', title: '根', level: 'L0', summary: '根' },
-        React.createElement(C.Definition, null, '定义'),
-        React.createElement(C.DataTable, { headers: ['a'], rows: [['b']] }),
-        React.createElement(C.Quiz, { question: 'q', answer: 'a' })
-      )
-    )
-  );
-  const raw = extractConceptData(page);
-  const names = raw.nodes[0].customSections.map(el => el.type.displayName || el.type.name);
-  assert.ok(names.includes('DataTable'), `custom sections missing DataTable: ${names.join(', ')}`);
-  assert.ok(names.includes('Quiz'), `custom sections missing Quiz: ${names.join(', ')}`);
-});
-
-test('text inside new components is reachable by search', async () => {
-  const React = await import('react');
-  const C = await import('../src/components/index.js');
-  const { nodeSearchText, searchNodes } = await import('../src/app/search.js');
-  const node = {
-    id: 'n',
-    title: '节点',
-    customSections: [
-      React.createElement(C.DataTable, { headers: ['异常'], rows: [['缺页异常']] }),
-      React.createElement(C.Quiz, { question: '哪个阶段解析符号？', answer: '链接阶段' }),
-      React.createElement(C.Metric, { label: 'P99 延迟', value: '128' }),
-      React.createElement(C.StateMachine, {
-        title: '进程状态',
-        states: [{ id: 'ready', label: '就绪' }]
-      })
-    ]
-  };
-  const text = nodeSearchText(node);
-  assert.match(text, /缺页异常/);
-  assert.match(text, /链接阶段/);
-  assert.match(text, /p99 延迟/);
-  assert.match(text, /就绪/);
-  assert.deepEqual(
-    searchNodes([node], '链接阶段').map(item => item.id),
-    ['n']
-  );
 });
 
 test('new components fall back safely on missing data', async () => {

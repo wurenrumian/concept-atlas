@@ -1,6 +1,6 @@
 {/* 按需检索：只搜索本次要使用的组件名并阅读附近示例，不要通读本文件。 */}
 <ScrollDocument spacing="comfortable" fontSize="normal">
-  <ScrollHeader title="Concept Atlas 连续阅读指南" label="连续阅读 · 组件参考">同一套语义组件可以脱离图谱和节点面板，按传统文档流连续阅读。本页同时是一份可运行的组件参考：每一节演示一个组件家族，正文保持高信息密度，模型在需要比较、推导或收敛时占满可用宽度。</ScrollHeader>
+  <ScrollHeader title="Dense Explain 连续阅读指南" label="连续阅读 · 组件参考">同一套语义组件可以脱离图谱和节点面板，按传统文档流连续阅读。本页同时是一份可运行的组件参考：每一节演示一个组件家族，正文保持高信息密度，模型在需要比较、推导或收敛时占满可用宽度。</ScrollHeader>
 
   <ScrollSection title="先识别推理结构">
     <ScrollProse>模型不是内容的装饰。它们分别处理并列要素、二维定位、变量关系、论证层级和筛选过程。先确认关系形状，读者才能用最短路径验证结论。</ScrollProse>
@@ -191,7 +191,7 @@ readelf -d app | head`} notes={[{line:1,text:'列出动态依赖，缺失项会�
   </ScrollSection>
 
   <ScrollSection title="附录：Markdown 直转生成的页面" wide>
-    <ScrollProse>现成的 `.md` 文件无需先手写成语义化 MDX：CLI 的结构化直转会按标题与块形状生成本节这样的页面——H2 变章节、纯文本表格变整宽 `DataTable`（章节自动 `wide` 突破阅读柱）、有序短列表变 `Flow`、任务列表变 `Checklist`、平行短列表变双列卡片、引用块变 `Quote`、代码与 mermaid 围栏变 `CodeBlock` 与 `<Mermaid>`。形状不确定的块保真回落正文。`npx concept-atlas-dense-explain notes.md` 即为本页同款管线，`--plain` 只关掉结构升级。</ScrollProse>
+    <ScrollProse>现成的 `.md` 文件无需先手写成语义化 MDX：CLI 的结构化直转会按标题与块形状生成本节这样的页面——H2 变章节、纯文本表格变整宽 `DataTable`（章节自动 `wide` 突破阅读柱）、有序短列表变 `Flow`、任务列表变 `Checklist`、平行短列表变双列卡片、引用块变 `Quote`、代码与 mermaid 围栏变 `CodeBlock` 与 `<Mermaid>`。形状不确定的块保真回落正文。`npx dense-explain notes.md` 即为本页同款管线，`--plain` 只关掉结构升级。</ScrollProse>
     <DataTable title="直转示例：发布构建耗时" caption="纯文本单元格的表格升级为整宽 DataTable。" headers={['步骤', '命令', '典型耗时']} rows={[['校验', 'validate', '约 0.1s'], ['构建', 'build', '约 15s'], ['内联资源', '--inline-assets', '随图片体积']]} />
     <Flow title="直转流水线" steps={[{title:'解析标题',description:'frontmatter 与 H1 定页眉，H2 定章节'},{title:'块级升级',description:'表格、列表、围栏按形状判据变组件'},{title:'保真回落',description:'其余块原样进正文排版'},{title:'校验构建',description:'生成页走同一条校验与单文件构建'}]} />
     <ScrollGrid columns="2">

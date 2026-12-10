@@ -27,43 +27,37 @@ function appearanceDefines() {
 }
 
 /**
- * The demo document mounted by each carrier. Unlike the npm template (which
- * aliases the user's MDX), the repository hardcodes its demos in main.jsx /
- * scroll-main.jsx, so the build reads them to derive the tab title and the set
- * of optional renderers actually needed.
+ * The demo document mounted by the carrier. Unlike the npm template (which
+ * aliases the user's MDX), the repository hardcodes its demo in main.jsx,
+ * so the build reads it to derive the tab title and the set of optional
+ * renderers actually needed. content/compile-runtime.mdx is a test-only
+ * reference and never reaches this build, so it must not feed detection.
  */
-function demoSourceFor(entry) {
-  // Only the MDX actually imported by the carrier counts: main.jsx mounts
-  // atlas-guide.mdx and scroll-main.jsx mounts scroll-guide.mdx.
-  // content/compile-runtime.mdx is a test-only reference and never reaches
-  // this build, so it must not feed feature detection.
-  const demo = path.resolve(
-    rootDir,
-    entry === 'scroll.html' ? 'content/scroll-guide.mdx' : 'content/atlas-guide.mdx'
-  );
+function demoSource() {
+  const demo = path.resolve(rootDir, 'content/scroll-guide.mdx');
   return fs.existsSync(demo) ? { demo, source: fs.readFileSync(demo, 'utf8') } : null;
 }
 
 /**
- * Builds one standalone carrier HTML. `__ATLAS_FEATURES__` mirrors the CLI's
+ * Builds the standalone carrier HTML. `__ATLAS_FEATURES__` mirrors the CLI's
  * per-document stubbing so a demo that never uses <Math>/<Mermaid> skips the
  * KaTeX fonts and Mermaid module graph instead of bundling them unconditionally.
  */
-async function buildCarrier(entry, baseDefine) {
+async function buildCarrier(baseDefine) {
   // The repository demo is a self-contained showcase: its `dist/` has no
   // assets/ dir, so it opts into inlining (the CLI default is now to link).
   const define = { ...baseDefine, __ATLAS_INLINE_ASSETS__: 'true' };
-  const demo = demoSourceFor(entry);
+  const demo = demoSource();
   if (demo) {
     const title = extractPageTitle(demo.source);
     if (title) {
       define.__ATLAS_PAGE_TITLE__ = JSON.stringify(title);
-      console.log(`🔖 ${entry} 标签页标题：${title}`);
+      console.log(`🔖 index.html 标签页标题：${title}`);
     }
     const features = detectFeatures(demo.source);
     define.__ATLAS_FEATURES__ = JSON.stringify(features);
     const dropped = [features.math ? null : 'KaTeX', features.pele ? null : 'Pele'].filter(Boolean);
-    if (dropped.length) console.log(`⚡ ${entry} 省略未使用的渲染器：${dropped.join('、')}`);
+    if (dropped.length) console.log(`⚡ index.html 省略未使用的渲染器：${dropped.join('、')}`);
   }
 
   await build({
@@ -71,30 +65,20 @@ async function buildCarrier(entry, baseDefine) {
     define,
     build: {
       outDir: 'dist',
-      // dist is cleared once up front; parallel carriers must not wipe each
-      // other's output mid-build.
       emptyOutDir: false,
-      rollupOptions: { input: path.resolve(rootDir, entry) }
+      rollupOptions: { input: path.resolve(rootDir, 'index.html') }
     }
   });
 }
 
 async function runBuild() {
-  console.log('🚀 开始构建 Concept Atlas 知识讲解页面...');
+  console.log('🚀 开始构建 Dense Explain 知识讲解页面...');
 
   try {
-    // Clear dist once, then let every carrier write into it concurrently.
     const distDir = path.resolve(rootDir, 'dist');
     fs.rmSync(distDir, { recursive: true, force: true });
     fs.mkdirSync(distDir, { recursive: true });
 
-    const mode = process.env.CONCEPT_ATLAS_MODE;
-    const carriers =
-      mode === 'atlas'
-        ? ['index.html']
-        : mode === 'scroll'
-          ? ['scroll.html']
-          : ['index.html', 'scroll.html'];
     const define = appearanceDefines();
     if (define.__ATLAS_DEFAULT_SKIN__ || define.__ATLAS_DEFAULT_MODE__) {
       console.log(
@@ -102,14 +86,9 @@ async function runBuild() {
       );
     }
 
-    // vite-plugin-singlefile supports one HTML input per build and emits no
-    // shared assets, so the carriers are independent and build in parallel
-    // instead of one full pass after another.
-    await Promise.all(carriers.map(entry => buildCarrier(entry, define)));
+    await buildCarrier(define);
 
-    console.log(
-      `✅ 构建成功！产物已生成到 ${carriers.map(entry => `dist/${entry}`).join(' 和 ')}。`
-    );
+    console.log('✅ 构建成功！产物已生成到 dist/index.html。');
   } catch (err) {
     console.error('❌ 构建失败：', err);
     process.exit(1);

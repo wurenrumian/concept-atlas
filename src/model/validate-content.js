@@ -1,21 +1,13 @@
-import { RELATION_TYPES, LEVEL_DEFS } from './relation-types.js';
-import { NODE_KIND_NAMES, NODE_KIND_SET } from './node-kinds.js';
+import { RELATION_TYPES } from './relation-types.js';
 
 /**
  * Single source of truth for the semantic component registry.
  *
- * `normalize-content.js` uses this to decide which elements are semantic leaves
- * (as opposed to MDX wrapper components), and the CLI validator uses it to flag
- * unknown component names. Keeping one list prevents the two from drifting.
+ * The CLI validator uses this list to flag unknown component names before
+ * rendering.
  */
 export const KNOWN_COMPONENTS = [
-  // Page shells
-  'ExplainPage',
-  'ConceptGraph',
-  'ConceptNode',
-  'ConceptRef',
-  'Children',
-  'Relation',
+  // Page shell
   'ScrollDocument',
   'ScrollHeader',
   'ScrollSection',
@@ -107,9 +99,6 @@ export const RELATION_TYPE_NAMES = Object.keys(RELATION_TYPES).filter(
 );
 export const RELATION_TYPE_SET = new Set(RELATION_TYPE_NAMES);
 
-export const LEVEL_NAMES = Object.keys(LEVEL_DEFS);
-export const LEVEL_SET = new Set(LEVEL_NAMES);
-
 /** Inlined images above this size are reported: base64 inflates the HTML ~33%. */
 export const LARGE_ASSET_BYTES = 512 * 1024;
 
@@ -145,54 +134,6 @@ export const ARRAY_PROPS = {
   DecisionTree: ['branches'],
   FeedbackLoop: ['nodes']
 };
-
-/** Node content components that satisfy the "has substance" contract. */
-const CORE_CONTENT_COMPONENTS = new Set([
-  'Definition',
-  'Mechanism',
-  'Implementation',
-  'CodeBlock',
-  'Boundary',
-  'Example',
-  'Counterexample',
-  'Evidence',
-  'Invariant',
-  'FailureMode',
-  'Tradeoff',
-  'Input',
-  'Output',
-  'Glossary',
-  'WorkedExample',
-  'DataTable',
-  'StateMachine',
-  'Quiz',
-  'KeyTakeaways',
-  'Metric',
-  'CodeDiff',
-  'DecisionTree',
-  'FeedbackLoop',
-  'Flow',
-  'Timeline',
-  'DecisionMatrix',
-  'Compare',
-  'FrameworkModel',
-  'MatrixModel',
-  'FormulaModel',
-  'PyramidModel',
-  'FunnelModel',
-  'Mermaid',
-  'RelationMap',
-  'RelationPath',
-  'Math',
-  'MathBlock',
-  'Chart',
-  'Checklist',
-  'PropertyList',
-  'TreeView',
-  'CodeTabs',
-  'AnnotatedCode',
-  'Figure'
-]);
 
 function maskIgnored(source) {
   const mask = text => text.replace(/[^\n]/g, ' ');
@@ -380,14 +321,14 @@ function attrTruthy(attr) {
 }
 
 /**
- * Statically validate a Concept Atlas MDX document without rendering React.
+ * Statically validate a Dense Explain MDX document without rendering React.
  * Works in Node (CLI) and in the browser (registry only).
  *
  * @param {string} source MDX source text
  * @param {object} [options]
  * @param {string|null} [options.filePath] Absolute path, used for asset checks
- * @param {'atlas'|'scroll'|null} [options.mode] Expected carrier
- * @param {boolean} [options.strict] Promote structural warnings to errors
+ * @param {'scroll'|null} [options.mode] Expected carrier
+ * @param {boolean} [options.strict] Accepted for compatibility; no warnings are promoted
  * @param {(file:string)=>boolean} [options.assetExists] Asset existence probe
  * @param {(file:string)=>number|null} [options.assetSize] Asset size probe (bytes)
  * @param {boolean} [options.inlineAssets] Whether the build inlines local images
@@ -397,7 +338,6 @@ export function validateMdxSource(source, options = {}) {
   const {
     filePath = null,
     mode = null,
-    strict = false,
     assetExists = null,
     assetSize = null,
     inlineAssets = false
@@ -418,72 +358,14 @@ export function validateMdxSource(source, options = {}) {
     });
   };
 
-  const nodes = [];
-  const nodesById = new Map();
-  const graphRoots = [];
-  const relations = [];
-  const refs = [];
   const figureIds = new Map();
   const figureRefs = [];
   const usedComponents = new Map();
-  const stack = [];
-
-  const currentConceptNode = () => {
-    for (let i = stack.length - 1; i >= 0; i -= 1) {
-      if (stack[i].conceptNode) return stack[i].conceptNode;
-    }
-    return null;
-  };
 
   for (const tag of tags) {
     if (tag.kind === 'open' || tag.kind === 'self') {
       if (!usedComponents.has(tag.name)) usedComponents.set(tag.name, tag.start);
     }
-    if (tag.name === 'ConceptGraph' && tag.kind !== 'close')
-      graphRoots.push({ tag, root: attrValue(attrsToMap(tag.attrs), 'root') });
-
-    if (tag.name === 'ConceptNode' && tag.kind !== 'close') {
-      const map = attrsToMap(tag.attrs);
-      const node = {
-        id: attrValue(map, 'id'),
-        title: attrValue(map, 'title'),
-        level: attrValue(map, 'level') || 'L2',
-        kind: attrValue(map, 'kind'),
-        parent: attrValue(map, 'parent'),
-        summary: attrValue(map, 'summary'),
-        offset: tag.start,
-        closeOffset: null,
-        body: '',
-        map
-      };
-      nodes.push(node);
-      if (tag.kind === 'open') stack.push({ tag, conceptNode: node });
-      continue;
-    }
-
-    if (tag.kind === 'open') {
-      stack.push({ tag, conceptNode: null });
-    }
-
-    if (tag.name === 'ConceptRef' && tag.kind !== 'close') {
-      refs.push({
-        id: attrValue(attrsToMap(tag.attrs), 'id'),
-        offset: tag.start,
-        node: currentConceptNode()
-      });
-    }
-
-    if (tag.name === 'Relation' && tag.kind !== 'close') {
-      const map = attrsToMap(tag.attrs);
-      relations.push({
-        from: attrValue(map, 'from'),
-        to: attrValue(map, 'to'),
-        type: attrValue(map, 'type') || 'depends-on',
-        label: attrValue(map, 'label'),
-        offset: tag.start
-      });
-    }
-
     if (tag.name === 'Figure' || tag.name === 'Image') {
       const map = attrsToMap(tag.attrs);
       const src = attrValue(map, 'src');
@@ -525,19 +407,6 @@ export function validateMdxSource(source, options = {}) {
 
     if (tag.name === 'FigureRef' && tag.kind !== 'close') {
       figureRefs.push({ id: attrValue(attrsToMap(tag.attrs), 'id'), offset: tag.start });
-    }
-
-    if (tag.kind === 'close') {
-      for (let i = stack.length - 1; i >= 0; i -= 1) {
-        if (stack[i].tag.name === tag.name) {
-          const [entry] = stack.splice(i, 1);
-          if (entry.conceptNode) {
-            entry.conceptNode.closeOffset = tag.start;
-            entry.conceptNode.body = source.slice(entry.tag.end, tag.start);
-          }
-          break;
-        }
-      }
     }
   }
 
@@ -606,32 +475,21 @@ export function validateMdxSource(source, options = {}) {
     );
   }
 
-  const carrier = usedComponents.has('ScrollDocument')
-    ? 'scroll'
-    : usedComponents.has('ExplainPage') || usedComponents.has('ConceptGraph')
-      ? 'atlas'
-      : null;
+  const carrier = usedComponents.has('ScrollDocument') ? 'scroll' : null;
+  const atlasShellOffset =
+    usedComponents.get('ExplainPage') ?? usedComponents.get('ConceptGraph') ?? null;
 
-  if (!carrier) {
+  if (atlasShellOffset !== null) {
     add(
       'error',
-      'CARRIER_MISSING',
-      '找不到页面外壳：需要 ExplainPage/ConceptGraph 或 ScrollDocument',
-      0,
-      null
+      'ATLAS_REMOVED',
+      'atlas 外壳已在 5.0 移除；请把 ExplainPage/ConceptGraph/ConceptNode 树平铺迁移为 ScrollDocument/ScrollSection',
+      atlasShellOffset,
+      'atlas'
     );
   }
-  if (
-    usedComponents.has('ScrollDocument') &&
-    (usedComponents.has('ExplainPage') || usedComponents.has('ConceptGraph'))
-  ) {
-    add(
-      'error',
-      'CARRIER_CONFLICT',
-      '同一文件同时包含 atlas 和 scroll 外壳，只能选择其一',
-      usedComponents.get('ScrollDocument'),
-      null
-    );
+  if (!carrier && atlasShellOffset === null) {
+    add('error', 'CARRIER_MISSING', '找不到页面外壳：需要 ScrollDocument', 0, null);
   }
   if (mode && carrier && mode !== carrier) {
     add(
@@ -642,196 +500,9 @@ export function validateMdxSource(source, options = {}) {
       carrier
     );
   }
-  if (carrier === 'atlas') {
-    add(
-      'warning',
-      'ATLAS_DEPRECATED',
-      'atlas 外壳已弃用，将在 5.0 移除；新文档请用 scroll，存量 atlas 文件请在此之前迁移',
-      usedComponents.get('ExplainPage') ?? usedComponents.get('ConceptGraph') ?? 0,
-      'atlas'
-    );
-  }
 
-  for (const node of nodes) {
-    if (!node.id) {
-      add('error', 'NODE_MISSING_ID', 'ConceptNode 缺少 id', node.offset, null);
-      continue;
-    }
-    if (nodesById.has(node.id)) {
-      add('error', 'DUPLICATE_NODE_ID', `重复的节点 id：${node.id}`, node.offset, node.id);
-    } else {
-      nodesById.set(node.id, node);
-    }
-  }
-
-  for (const node of nodes) {
-    const label = node.id || '<无 id>';
-    if (!node.title)
-      add('error', 'NODE_MISSING_TITLE', `节点 ${label} 缺少 title`, node.offset, node.id);
-    if (!node.summary)
-      add('warning', 'NODE_MISSING_SUMMARY', `节点 ${label} 缺少 summary`, node.offset, node.id);
-    if (!LEVEL_SET.has(node.level)) {
-      add(
-        'warning',
-        'UNKNOWN_LEVEL',
-        `节点 ${label} 的 level 无效：${node.level}`,
-        node.offset,
-        node.id
-      );
-    }
-    if (node.kind && !NODE_KIND_SET.has(node.kind)) {
-      add(
-        'warning',
-        'UNKNOWN_KIND',
-        `节点 ${label} 的 kind 无效：${node.kind}（可选：${NODE_KIND_NAMES.join('、')}）`,
-        node.offset,
-        node.id
-      );
-    }
-    if (node.parent && !nodesById.has(node.parent)) {
-      add(
-        'error',
-        'MISSING_PARENT',
-        `节点 ${label} 的 parent 不存在：${node.parent}`,
-        node.offset,
-        node.id
-      );
-    }
-    if (
-      node.body &&
-      ![...CORE_CONTENT_COMPONENTS].some(name => new RegExp(`<${name}\\b`).test(node.body))
-    ) {
-      add(
-        'warning',
-        'NODE_NO_CORE_CONTENT',
-        `节点 ${label} 缺少核心内容组件（Definition/Mechanism/Example/Boundary 等）`,
-        node.offset,
-        node.id
-      );
-    }
-    // Opt-in knowledge-kind contracts. They only fire once an author declares
-    // `kind`, so the existing corpus keeps validating clean.
-    if (node.kind === 'mechanism' && node.body && !/<(Invariant|Evidence)\b/.test(node.body)) {
-      add(
-        strict ? 'error' : 'warning',
-        'MECHANISM_KIND_UNVERIFIED',
-        `机制节点 ${label} 建议至少包含一个 <Invariant> 或 <Evidence>`,
-        node.offset,
-        node.id
-      );
-    }
-    if (node.kind === 'failure' && node.body && !/<FailureMode\b/.test(node.body)) {
-      add(
-        strict ? 'error' : 'warning',
-        'FAILURE_KIND_UNSTRUCTURED',
-        `故障节点 ${label} 建议使用 <FailureMode> 描述现象、原因、证据与建议`,
-        node.offset,
-        node.id
-      );
-    }
-  }
-
-  const l0 = nodes.filter(node => node.level === 'L0');
-  if (nodes.length > 0 && l0.length === 0) {
-    const severity = strict ? 'error' : 'warning';
-    add(
-      severity,
-      'NO_ROOT_LEVEL',
-      '没有 L0 根节点，页面将从第一个无父节点开始',
-      nodes[0].offset,
-      null
-    );
-  }
-  if (l0.length > 1) {
-    add(
-      strict ? 'error' : 'warning',
-      'MULTIPLE_ROOT_LEVEL',
-      `存在 ${l0.length} 个 L0 节点，建议只保留一个`,
-      l0[1].offset,
-      l0[1].id
-    );
-  }
-
-  for (const graph of graphRoots) {
-    if (!graph.root) {
-      add(
-        'warning',
-        'GRAPH_MISSING_ROOT',
-        'ConceptGraph 缺少 root，将自动推断根节点',
-        graph.tag.start,
-        null
-      );
-    } else if (!nodesById.has(graph.root)) {
-      add(
-        'error',
-        'GRAPH_ROOT_UNRESOLVED',
-        `ConceptGraph root 指向不存在的节点：${graph.root}`,
-        graph.tag.start,
-        graph.root
-      );
-    }
-  }
-
-  for (const ref of refs) {
-    if (!ref.id) add('error', 'REF_MISSING_ID', 'ConceptRef 缺少 id', ref.offset, null);
-    else if (!nodesById.has(ref.id)) {
-      add('error', 'REF_UNRESOLVED', `ConceptRef 指向不存在的节点：${ref.id}`, ref.offset, ref.id);
-    }
-    if (ref.node && ref.node.id && ref.node.id === ref.id) {
-      add('warning', 'REF_SELF', `节点 ${ref.node.id} 引用了自身`, ref.offset, ref.id);
-    }
-  }
-
-  for (const relation of relations) {
-    if (!relation.from || !nodesById.has(relation.from)) {
-      add(
-        'error',
-        'RELATION_FROM_UNRESOLVED',
-        `Relation from 不存在：${relation.from || '<空>'}`,
-        relation.offset,
-        relation.from
-      );
-    }
-    if (!relation.to || !nodesById.has(relation.to)) {
-      add(
-        'error',
-        'RELATION_TO_UNRESOLVED',
-        `Relation to 不存在：${relation.to || '<空>'}`,
-        relation.offset,
-        relation.to
-      );
-    }
-    if (!RELATION_TYPE_SET.has(relation.type)) {
-      add(
-        'warning',
-        'UNKNOWN_RELATION_TYPE',
-        `未知关系类型：${relation.type}`,
-        relation.offset,
-        relation.type
-      );
-    }
-    if (!relation.label) {
-      add(
-        'warning',
-        'RELATION_MISSING_LABEL',
-        `关系 ${relation.from || '?'} → ${relation.to || '?'} 缺少 label`,
-        relation.offset,
-        null
-      );
-    }
-    if (relation.from && relation.to && relation.from === relation.to) {
-      add(
-        'warning',
-        'RELATION_SELF',
-        `关系 ${relation.from} 指向自身`,
-        relation.offset,
-        relation.from
-      );
-    }
-  }
-
-  // RelationMap items carry their own `type`; check them against the same
-  // whitelist as <Relation type> so example maps can't invent types silently.
+  // RelationMap items carry their own `type`; check them against the
+  // relation-type whitelist so example maps can't invent types silently.
   for (const tag of tags) {
     if (tag.name !== 'RelationMap' || tag.kind === 'close') continue;
     const map = attrsToMap(tag.attrs);
@@ -900,9 +571,9 @@ export function validateMdxSource(source, options = {}) {
   return {
     carrier,
     stats: {
-      nodes: nodes.length,
-      relations: relations.length,
-      refs: refs.length,
+      nodes: 0,
+      relations: 0,
+      refs: 0,
       components: usedComponents.size
     },
     diagnostics
@@ -949,15 +620,15 @@ const decodeEntities = text =>
   text.replace(/&(amp|lt|gt|quot|#39);/g, (_, entity) => ENTITY_MAP[entity]);
 
 /**
- * Reads the browser-tab title from the MDX source without rendering: the atlas
- * shell declares it on <ExplainPage title="...">, the scroll shell on
- * <ScrollHeader title="...">. Only quoted string props count — a `{...}`
+ * Reads the browser-tab title from the MDX source without rendering: the
+ * scroll shell declares it on <ScrollHeader title="...">. Only quoted
+ * string props count — a `{...`
  * expression title cannot be known at build time. Returns null when no static
  * title exists, so the build keeps the carrier's default <title>.
  */
 export function extractPageTitle(source) {
   const tags = tokenize(maskIgnored(source));
-  for (const shell of ['ExplainPage', 'ScrollHeader']) {
+  for (const shell of ['ScrollHeader']) {
     const tag = tags.find(item => item.name === shell && item.kind !== 'close');
     if (!tag) continue;
     const attr = attrsToMap(tag.attrs).title;
