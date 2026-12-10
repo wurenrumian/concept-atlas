@@ -11,8 +11,8 @@ const explicit = args.filter(arg => !arg.startsWith('--'));
 
 const files = explicit.length
   ? explicit.map(file => path.resolve(file))
-  : ['content/compile-runtime.mdx', 'content/scroll-guide.mdx'].map(
-      file => path.join(rootDir, file)
+  : ['content/compile-runtime.mdx', 'content/scroll-guide.mdx'].map(file =>
+      path.join(rootDir, file)
     );
 
 let errors = 0;

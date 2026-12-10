@@ -175,7 +175,10 @@ npm run audit:css
 npm run check:sync   # 检查 npm 模板是否与 src/ 同步
 npm run sync         # 重新生成 npm 模板
 npm run build        # 校验并构建演示入口（dist/index.html，仅 scroll）
+npm run verify       # 并行跑 test+lint+format:check+check:sync+build（--quick 跳过 build）
 ```
+
+定向验证（改动面较小时）：测试按文件并行执行，单文件可用 `node --test test/<name>.test.mjs` 直接跑（如校验器改动跑 `test/validate-content.test.mjs`、转换器跑 `test/convert-markdown.test.mjs`），全量 `npm test` 留给提交前；全套检查可用 `npm run verify` 并行执行（test/lint/format:check/check:sync/build 同时跑，输出按任务分组）。构建耗时主要由单文件形态决定：无 `<Math>`/`<Mermaid>` 的页面约 1–2 秒，含 `<Math>` 的整页构建约 3–4 秒（2026-12 本机实测），这部分是离线单文件输出的固有成本。
 
 构建产物：
 

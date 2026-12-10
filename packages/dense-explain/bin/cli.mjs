@@ -12,15 +12,24 @@ import {
 } from 'node:fs/promises';
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { build } from 'vite';
 import { fileURLToPath } from 'node:url';
-import {
-  validateMdxSource,
-  countBySeverity,
-  detectFeatures,
-  extractPageTitle
-} from '../template/src/model/validate-content.js';
-import { convertMarkdownToScroll } from '../template/src/model/convert-markdown.js';
+import { analyzeMdxSource, countBySeverity } from '../template/src/model/validate-content.js';
+// Vite and the Markdown converter are loaded lazily (see loadViteBuild /
+// loadConverter below): `validate` on .mdx, `help`, `create` and `guide`
+// would otherwise pay their import cost (~0.3s) for nothing.
+let viteBuildFn = null;
+async function loadViteBuild() {
+  if (!viteBuildFn) viteBuildFn = (await import('vite')).build;
+  return viteBuildFn;
+}
+let convertMarkdownToScrollFn = null;
+async function loadConverter() {
+  if (!convertMarkdownToScrollFn) {
+    convertMarkdownToScrollFn = (await import('../template/src/model/convert-markdown.js'))
+      .convertMarkdownToScroll;
+  }
+  return convertMarkdownToScrollFn;
+}
 import {
   SKINS,
   normalizeSkin,
@@ -185,11 +194,19 @@ function resolveOutputs(inputs, explicit) {
   );
 }
 
-function printDiagnostics(source, options, { json, label = null, quiet = false }) {
-  const result = validateMdxSource(source, options);
+function printDiagnostics(
+  source,
+  options,
+  { json, label = null, quiet = false, precomputed = null }
+) {
+  // One analysis per document: callers that also need the tab title or the
+  // optional-renderer flags pass their analysis in instead of re-tokenizing.
+  const result = precomputed || analyzeMdxSource(source, options);
   if (quiet) return result;
   if (json) {
-    process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+    // Keep the long-standing validate JSON shape ({carrier, stats, diagnostics}).
+    const { carrier, stats, diagnostics } = result;
+    process.stdout.write(`${JSON.stringify({ carrier, stats, diagnostics }, null, 2)}\n`);
     return result;
   }
   if (label) console.error(`\n${label}`);
@@ -369,7 +386,7 @@ if (command === 'validate') {
   const rawSource = await readFile(target, 'utf8');
   const source =
     ext === '.md'
-      ? convertMarkdownToScroll(rawSource, {
+      ? (await loadConverter())(rawSource, {
           fallbackTitle: path.parse(target).name,
           plain
         })
@@ -426,7 +443,7 @@ const sources = await Promise.all(
   inputs.map(async input => {
     const raw = await readFile(input, 'utf8');
     return path.extname(input).toLowerCase() === '.md'
-      ? convertMarkdownToScroll(raw, { fallbackTitle: path.parse(input).name, plain })
+      ? (await loadConverter())(raw, { fallbackTitle: path.parse(input).name, plain })
       : raw;
   })
 );
@@ -439,20 +456,25 @@ if (emitMdx) {
 
 // Validate every document before building any of them: a batch should fail as a
 // batch rather than leaving half the targets rendered.
-const validations = sources.map((source, index) =>
-  printDiagnostics(
+const validations = sources.map((source, index) => {
+  const options = {
+    filePath: inputs[index],
+    mode: modeFlag,
+    strict,
+    inlineAssets,
+    assetExists: spec => existsSync(path.resolve(path.dirname(inputs[index]), spec)),
+    assetSize: spec => assetByteSize(path.resolve(path.dirname(inputs[index]), spec))
+  };
+  // Analyze once per document; the jobs below reuse its title/features.
+  const precomputed = analyzeMdxSource(source, options);
+  return printDiagnostics(
     source,
-    {
-      filePath: inputs[index],
-      mode: modeFlag,
-      strict,
-      inlineAssets,
-      assetExists: spec => existsSync(path.resolve(path.dirname(inputs[index]), spec)),
-      assetSize: spec => assetByteSize(path.resolve(path.dirname(inputs[index]), spec))
-    },
-    json ? { json: false, quiet: true } : { json: false, label: multi ? inputs[index] : null }
-  )
-);
+    options,
+    json
+      ? { json: false, quiet: true, precomputed }
+      : { json: false, label: multi ? inputs[index] : null, precomputed }
+  );
+});
 
 if (json) {
   const payload = multi
@@ -497,8 +519,8 @@ const jobs = inputs.map((input, index) => {
     // Converted .md jobs carry their generated MDX text; buildOne writes it
     // to a temporary .mdx beside the input and removes it afterwards.
     sourceText: isMarkdown ? sources[index] : null,
-    title: extractPageTitle(sources[index]),
-    features: detectFeatures(sources[index]),
+    title: validations[index].title,
+    features: validations[index].features,
     inlineAssets
   };
 });
@@ -551,7 +573,9 @@ async function buildOne(job) {
     await writeFile(tempContent, sourceText, 'utf8');
   }
   try {
-    await build({
+    await (
+      await loadViteBuild()
+    )({
       root: templateRoot,
       configFile: path.join(templateRoot, 'vite.config.js'),
       resolve: { alias: { '@concept-atlas/content': tempContent || input } },

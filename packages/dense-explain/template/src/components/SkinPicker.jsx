@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Palette } from 'lucide-react';
+// Deep imports: see main.jsx (barrel entry cost).
+import Check from 'lucide-react/icons/check';
+import Palette from 'lucide-react/icons/palette';
 import { SKINS, COMPONENT_STYLES } from '../model/skins.js';
 
 function OptionButton({ selected, onClick, children, label }) {

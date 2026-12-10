@@ -1,6 +1,9 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { Moon, Sun } from 'lucide-react';
+// Deep lucide imports: the barrel entry drags in all ~1500 icon modules
+// (transform cost in Vite, parse cost in Node tests) for the few icons used.
+import Moon from 'lucide-react/icons/moon';
+import Sun from 'lucide-react/icons/sun';
 import * as Components from './components/index.js';
 import ScrollGuideDoc from '../content/scroll-guide.mdx';
 import { useAppearance } from './app/use-appearance.js';

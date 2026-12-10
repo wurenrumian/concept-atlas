@@ -3,7 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { normalizeSkin, normalizeStyle } from '../src/model/skins.js';
-import { extractPageTitle, detectFeatures } from '../src/model/validate-content.js';
+import { analyzeMdxSource } from '../src/model/validate-content.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -49,12 +49,12 @@ async function buildCarrier(baseDefine) {
   const define = { ...baseDefine, __ATLAS_INLINE_ASSETS__: 'true' };
   const demo = demoSource();
   if (demo) {
-    const title = extractPageTitle(demo.source);
+    // One tokenize pass yields both the tab title and the renderer flags.
+    const { title, features } = analyzeMdxSource(demo.source);
     if (title) {
       define.__ATLAS_PAGE_TITLE__ = JSON.stringify(title);
       console.log(`🔖 index.html 标签页标题：${title}`);
     }
-    const features = detectFeatures(demo.source);
     define.__ATLAS_FEATURES__ = JSON.stringify(features);
     const dropped = [features.math ? null : 'KaTeX', features.pele ? null : 'Pele'].filter(Boolean);
     if (dropped.length) console.log(`⚡ index.html 省略未使用的渲染器：${dropped.join('、')}`);

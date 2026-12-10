@@ -83,6 +83,25 @@ function maskCode(code) {
 }
 
 /**
+ * Strips the woff/ttf fallbacks from KaTeX's @font-face src lists, keeping
+ * woff2. Browsers use the first format they support and every browser from
+ * the last decade supports woff2, so the other two copies (~800KB of fonts,
+ * ~1MB as base64) were dead weight in every Math page — and made the CSS
+ * minifier's earlier pass over that base64 even more pointless.
+ */
+function katexWoff2Only() {
+  return {
+    name: 'concept-atlas-katex-woff2',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!id.includes('katex.min.css')) return null;
+      const stripped = code.replace(/,url\([^)]*?\.(?:woff|ttf)\)\s*format\([^)]*\)/g, '');
+      return stripped === code ? null : { code: stripped, map: null };
+    }
+  };
+}
+
+/**
  * Resolves relative image paths on MDX components and markdown images, or leaves
  * them alone. The default is to LEAVE them as relative links: the HTML stays
  * small and the assets travel beside it. Inlining (a self-contained single file)
@@ -286,6 +305,7 @@ function pageTitle() {
 
 export default defineConfig({
   plugins: [
+    katexWoff2Only(),
     inlineMdxAssets(),
     {
       enforce: 'pre',
@@ -305,6 +325,15 @@ export default defineConfig({
   ],
   build: {
     outDir: 'dist',
-    emptyOutDir: true
+    emptyOutDir: true,
+    // The gzip size in the build log is informational only; skip computing it
+    // over multi-MB single-file output (KaTeX fonts inlined as base64). The
+    // uncompressed size is still reported.
+    reportCompressedSize: false,
+    // CSS minification runs after vite-plugin-singlefile has inlined the KaTeX
+    // fonts as base64 data URIs, so the minifier parses ~1.7MB of base64 that
+    // cannot shrink — measured ~1.8s of every Math-page build for ~1KB of
+    // output. JS keeps esbuild minification (near-free); CSS ships unminified.
+    cssMinify: false
   }
 });

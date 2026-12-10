@@ -320,8 +320,19 @@ function attrTruthy(attr) {
   return value !== 'false' && value !== '0';
 }
 
+/** JSX string literals decode these five entities; a single pass avoids
+ * double-decoding sequences like `&amp;lt;`. */
+const ENTITY_MAP = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
+const decodeEntities = text =>
+  text.replace(/&(amp|lt|gt|quot|#39);/g, (_, entity) => ENTITY_MAP[entity]);
+
 /**
- * Statically validate a Dense Explain MDX document without rendering React.
+ * Statically analyze a Dense Explain MDX document without rendering React:
+ * diagnostics, the tab title and the optional-renderer flags, all from the
+ * one tokenize pass the validator already performs. The CLI build path used
+ * to re-run mask+tokenize twice more via `extractPageTitle`/`detectFeatures`;
+ * those helpers remain for callers that need only one piece, and must agree
+ * with the values computed here.
  * Works in Node (CLI) and in the browser (registry only).
  *
  * @param {string} source MDX source text
@@ -332,9 +343,9 @@ function attrTruthy(attr) {
  * @param {(file:string)=>boolean} [options.assetExists] Asset existence probe
  * @param {(file:string)=>number|null} [options.assetSize] Asset size probe (bytes)
  * @param {boolean} [options.inlineAssets] Whether the build inlines local images
- * @returns {{diagnostics:object[], stats:object, carrier:string|null}}
+ * @returns {{diagnostics:object[], stats:object, carrier:string|null, title:string|null, features:{math:boolean, pele:boolean}}}
  */
-export function validateMdxSource(source, options = {}) {
+export function analyzeMdxSource(source, options = {}) {
   const {
     filePath = null,
     mode = null,
@@ -361,10 +372,20 @@ export function validateMdxSource(source, options = {}) {
   const figureIds = new Map();
   const figureRefs = [];
   const usedComponents = new Map();
+  // Mirrors extractPageTitle: only the first <ScrollHeader> is consulted.
+  let title = null;
+  let titleSeen = false;
 
   for (const tag of tags) {
     if (tag.kind === 'open' || tag.kind === 'self') {
       if (!usedComponents.has(tag.name)) usedComponents.set(tag.name, tag.start);
+      if (!titleSeen && tag.name === 'ScrollHeader') {
+        titleSeen = true;
+        const attr = attrsToMap(tag.attrs).title;
+        if (attr && attr.hasValue && attr.quoted && attr.value.trim()) {
+          title = decodeEntities(attr.value).trim();
+        }
+      }
     }
     if (tag.name === 'Figure' || tag.name === 'Image') {
       const map = attrsToMap(tag.attrs);
@@ -576,8 +597,23 @@ export function validateMdxSource(source, options = {}) {
       refs: 0,
       components: usedComponents.size
     },
-    diagnostics
+    diagnostics,
+    title,
+    // Same rule as detectFeatures: an open/self tag instantiates the renderer.
+    features: {
+      math: usedComponents.has('Math') || usedComponents.has('MathBlock'),
+      pele: usedComponents.has('Mermaid')
+    }
   };
+}
+
+/**
+ * Diagnostics-only view of `analyzeMdxSource`; the return shape is the
+ * long-standing `{ carrier, stats, diagnostics }` the CLI prints as JSON.
+ */
+export function validateMdxSource(source, options = {}) {
+  const { carrier, stats, diagnostics } = analyzeMdxSource(source, options);
+  return { carrier, stats, diagnostics };
 }
 
 export function countBySeverity(diagnostics) {
@@ -612,12 +648,6 @@ export function detectFeatures(source) {
     pele: used.has('Mermaid')
   };
 }
-
-/** JSX string literals decode these five entities; a single pass avoids
- * double-decoding sequences like `&amp;lt;`. */
-const ENTITY_MAP = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
-const decodeEntities = text =>
-  text.replace(/&(amp|lt|gt|quot|#39);/g, (_, entity) => ENTITY_MAP[entity]);
 
 /**
  * Reads the browser-tab title from the MDX source without rendering: the

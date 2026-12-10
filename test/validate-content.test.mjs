@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   validateMdxSource,
+  analyzeMdxSource,
   countBySeverity,
   detectFeatures,
   extractPageTitle,
@@ -214,6 +215,31 @@ test('extractPageTitle decodes JSX entities without double-decoding', () => {
     ),
     '&lt;'
   );
+});
+
+test('analyzeMdxSource agrees with validateMdxSource, extractPageTitle and detectFeatures', () => {
+  const both = `${doc(rootContent)}\n  <Mermaid chart="flowchart LR; A-->B" />\n  <Math>x</Math>`;
+  const analyzed = analyzeMdxSource(both);
+  assert.deepEqual(
+    { carrier: analyzed.carrier, stats: analyzed.stats, diagnostics: analyzed.diagnostics },
+    validateMdxSource(both)
+  );
+  assert.equal(analyzed.title, extractPageTitle(both));
+  assert.deepEqual(analyzed.features, detectFeatures(both));
+
+  // Entity-decoded titles and code-fence samples follow the same rules as the
+  // standalone helpers: the fenced <Mermaid> does not count as usage.
+  const fenced = `<ScrollDocument>\n  <ScrollHeader title="A &amp; B">x</ScrollHeader>\n\n\`\`\`mdx\n<Mermaid chart="flowchart LR; A-->B" />\n\`\`\`\n</ScrollDocument>`;
+  const fencedAnalyzed = analyzeMdxSource(fenced);
+  assert.equal(fencedAnalyzed.title, 'A & B');
+  assert.deepEqual(fencedAnalyzed.features, { math: false, pele: false });
+});
+
+test('analyzeMdxSource takes the title from the first ScrollHeader only', () => {
+  const source =
+    '<ScrollDocument><ScrollHeader title={dynamic}>x</ScrollHeader><ScrollHeader title="second">y</ScrollHeader></ScrollDocument>';
+  assert.equal(analyzeMdxSource(source).title, null);
+  assert.equal(analyzeMdxSource(source).title, extractPageTitle(source));
 });
 
 test('an empty self-closing FailureMode is flagged', () => {

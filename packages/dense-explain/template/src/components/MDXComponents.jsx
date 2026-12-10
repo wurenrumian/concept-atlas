@@ -2,7 +2,9 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { render as renderPele } from 'pele';
 import katex from 'katex';
-import { ZoomIn, X } from 'lucide-react';
+// Deep imports: see main.jsx (barrel entry cost).
+import ZoomIn from 'lucide-react/icons/zoom-in';
+import X from 'lucide-react/icons/x';
 import 'katex/dist/katex.min.css';
 import { registerReferences, subscribeReferences, getReferenceIndex } from '../model/citations.js';
 import { registerFigure, subscribeFigures, getFigureNumber } from '../model/figures.js';
