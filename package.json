@@ -1,7 +1,7 @@
 {
   "name": "dense-explain",
-  "version": "4.3.0",
-  "description": "基于 MDX 的概念缩放式知识讲解模板",
+  "version": "5.0.0",
+  "description": "基于 Markdown/MDX 的结构化知识讲解模板",
   "type": "module",
   "private": true,
   "scripts": {
