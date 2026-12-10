@@ -1,6 +1,6 @@
 {
   "name": "dense-explain",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "description": "基于 Markdown/MDX 的结构化知识讲解模板",
   "type": "module",
   "private": true,
