@@ -37,7 +37,7 @@ export function App({ mdxContent, initialData }) {
     setSkin,
     setStyle,
     toggleMode
-  } = useAppearance({ defaultMode: 'light' });
+  } = useAppearance({ defaultMode: 'system' });
 
   const toggleTheme = toggleMode;
 

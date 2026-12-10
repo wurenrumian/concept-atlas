@@ -59,7 +59,7 @@ npx concept-atlas-dense-explain guide --mode scroll -o scroll-guide.mdx
 | `--link-assets` | 显式使用默认外链；不能与 `--inline-assets` 同用 |
 | `--concurrency <N>` | 批量构建并发，默认 2，上限 4 |
 | `--skin <id>` | 烘焙默认配色 |
-| `--default-mode dark\|light\|system` | 烘焙默认明暗模式 |
+| `--default-mode dark\|light\|system` | 烘焙默认明暗模式；`system`（未指定时的默认）跟随操作系统并在页面内自动切换，手动选择后以手动为准 |
 | `--style <id>` | 烘焙默认组件风格 |
 | `--force` | 兼容性空操作；输出本来就会覆盖 |
 | `--version` | 打印 CLI 版本 |

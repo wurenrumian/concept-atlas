@@ -14,9 +14,11 @@ function freshStorage(impl) {
 
 afterEach(() => {
   delete globalThis.localStorage;
+  delete globalThis.window;
 });
 
-const { readStoredAppearance, normalizeMode } = await import('../src/app/use-appearance.js');
+const { readStoredAppearance, normalizeMode, systemColorMode } =
+  await import('../src/app/use-appearance.js');
 
 test('corrupt payload falls back to the carrier default mode, not dark', () => {
   freshStorage({
@@ -65,9 +67,37 @@ test('missing localStorage falls back to defaults instead of throwing', () => {
   assert.equal(appearance.mode, 'light');
 });
 
-test('normalizeMode only accepts dark/light and otherwise uses the fallback', () => {
+test('normalizeMode accepts dark/light/system and otherwise uses the fallback', () => {
   assert.equal(normalizeMode('dark', 'light'), 'dark');
   assert.equal(normalizeMode('light', 'dark'), 'light');
+  assert.equal(normalizeMode('system', 'dark'), 'system');
   assert.equal(normalizeMode('banana', 'light'), 'light');
   assert.equal(normalizeMode(undefined, 'dark'), 'dark');
+});
+
+test('a stored system preference survives the reader', () => {
+  freshStorage({
+    getItem: key => (key === 'concept_atlas_appearance' ? JSON.stringify({ mode: 'system' }) : null)
+  });
+  assert.equal(readStoredAppearance('light').mode, 'system');
+});
+
+test('system is the fallback when the carrier asks for it', () => {
+  assert.equal(readStoredAppearance('system').mode, 'system');
+  assert.equal(readStoredAppearance(undefined).mode, 'system');
+});
+
+test('systemColorMode resolves the OS preference and degrades to light', () => {
+  delete globalThis.window;
+  assert.equal(systemColorMode(), 'light');
+  globalThis.window = { matchMedia: () => ({ matches: true }) };
+  assert.equal(systemColorMode(), 'dark');
+  globalThis.window = { matchMedia: () => ({ matches: false }) };
+  assert.equal(systemColorMode(), 'light');
+  globalThis.window = {
+    matchMedia: () => {
+      throw new Error('denied');
+    }
+  };
+  assert.equal(systemColorMode(), 'light');
 });

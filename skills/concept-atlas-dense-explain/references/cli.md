@@ -76,7 +76,7 @@ npx concept-atlas-dense-explain article.mdx --mode scroll \
   --skin ember --default-mode dark --style classic
 ```
 
-`--default-mode system` 会解析为载体的默认值（`light`）。内容 MDX 从不设置外观。
+`--default-mode system` 跟随操作系统深浅色，页面打开期间系统变化时自动切换；未指定 `--default-mode` 时默认就是 system。用户在页面里手动切换后以手动选择为准（localStorage 记住），内容 MDX 从不设置外观。
 
 ## 资源与离线行为
 

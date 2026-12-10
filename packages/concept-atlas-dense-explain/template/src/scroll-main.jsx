@@ -25,7 +25,7 @@ function ScrollApp() {
     setSkin,
     setStyle,
     toggleMode
-  } = useAppearance({ defaultMode: 'light' });
+  } = useAppearance({ defaultMode: 'system' });
 
   return (
     <main className="continuous-page">

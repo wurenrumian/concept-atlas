@@ -17,27 +17,31 @@
           legacy = localStorage.getItem('concept_atlas_theme');
         } catch (e) {}
         // Placeholders are replaced at build time when --skin/--default-mode
-        // (or CONCEPT_ATLAS_* env vars) are configured; otherwise the runtime
-        // fallbacks below keep the carrier defaults.
+        // (or CONCEPT_ATLAS_* env vars) are configured; otherwise skin/style
+        // keep the carrier defaults and mode follows the system preference.
         var skin = '__ATLAS_DEFAULT_SKIN__';
         if (/^__.+__$/.test(skin)) skin = 'aurora';
         var mode = '__ATLAS_DEFAULT_MODE__';
-        if (/^__.+__$/.test(mode)) mode = 'light';
+        if (/^__.+__$/.test(mode)) mode = 'system';
         var style = '__ATLAS_DEFAULT_STYLE__';
         if (/^__.+__$/.test(style)) style = 'manuscript';
         // Stored values are whitelisted so a corrupt payload can't paint a
         // frame with an unknown skin/style before React corrects it.
         var skins = ['aurora', 'ember', 'verdant', 'sakura', 'noir'];
         var styles = ['manuscript', 'classic', 'shadcn', 'elastic'];
-        if (stored && (stored.mode === 'light' || stored.mode === 'dark')) {
+        var systemDark = false;
+        try {
+          systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (e) {}
+        if (stored && (stored.mode === 'light' || stored.mode === 'dark' || stored.mode === 'system')) {
           mode = stored.mode;
-        } else if (mode !== 'light' && mode !== 'dark') {
-          mode = legacy === 'light' || legacy === 'dark' ? legacy : 'light';
+        } else if (mode !== 'light' && mode !== 'dark' && mode !== 'system') {
+          mode = legacy === 'light' || legacy === 'dark' ? legacy : 'system';
         }
         if (stored && skins.indexOf(stored.skin) >= 0) skin = stored.skin;
         if (stored && styles.indexOf(stored.style) >= 0) style = stored.style;
         doc.setAttribute('data-skin', skin);
-        doc.setAttribute('data-theme', mode);
+        doc.setAttribute('data-theme', mode === 'system' ? (systemDark ? 'dark' : 'light') : mode);
         doc.setAttribute('data-style', style);
       })();
     </script>
