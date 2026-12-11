@@ -34,7 +34,7 @@ description: 把主题、source document 或现成的 Markdown 文件整理成�
    npx dense-explain <file>.mdx --mode scroll [-o out.html]
    ```
    校验错误（error）会阻止构建。只有有明确理由时才使用 `--no-validate`。`.md` 一般直接编译出 HTML（`npx dense-explain <file>.md [-o out.html]`）；直转的中间 MDX 默认不落盘，只有用户明确要留底或审计转换结果时才加 `--emit-mdx <path>`，不要把它当默认交付物。
-7. **验证结果。** 确认 HTML 文件存在。有浏览器工具时，打开页面并检查标题、外壳导航，以及添加的每个图表、流程图、配图、标签页或引用。修复空白可视化组件或损坏的交互；否则说明还有哪些内容未验证。
+7. **验证结果。** 确认 HTML 文件存在。需要看局部最终效果、或没有浏览器工具时，用 `npx dense-explain preview <file> --png [--png-section <标题>]` 生成图片（`--json` 返回 `png` 路径）并直接检查；截图会等 React 与字体完成，比自行截屏可靠。有浏览器工具时也可打开页面，检查标题、外壳导航，以及添加的每个图表、流程图、配图、标签页或引用。修复空白可视化组件或损坏的交互；否则说明还有哪些内容未验证。
 8. **报告结果。** 说明页面外壳与 HTML 路径、校验结果、重构/合并/删除的源材料，以及实际适用的限制；手写流程再给出 MDX 路径，直转流程只有在显式使用 `--emit-mdx` 时才提中间 MDX 路径。图表不依赖图表 CDN（diagrams need no chart CDN），但字体可能远程加载，本地图片除非内联否则仍为链接。不要声称验证过未实际检查的交互。
 
 ## 外壳决策
@@ -64,7 +64,7 @@ description: 把主题、source document 或现成的 Markdown 文件整理成�
 | --- | --- | --- |
 | 组件 props、默认值、数组形状、别名和陷阱 | `references/components.md` | 搜索组件名；只读 props 行和同名陷阱条目 |
 | 文档转换、源材料保真、密度和停止条件 | `references/authoring.md` | 仅在转换或完成度检查时读取对应章节 |
-| 命令、参数、外观、批处理、资源和版本不一致 | `references/cli.md` | 搜索命令或参数；只读命中章节 |
+| 命令、参数、外观、批处理、资源、局部预览与截图 | `references/cli.md` | 搜索命令或参数；只读命中章节 |
 | 诊断含义和修复动作 | `references/diagnostics.md` | 搜索诊断代码；只读对应行 |
 | 可编译的组合示例 | `references/scroll-guide.mdx` | 搜索组件名；只读附近示例 |
 

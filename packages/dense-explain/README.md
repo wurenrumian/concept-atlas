@@ -25,6 +25,16 @@ npx dense-explain article.mdx --mode scroll
 
 # Convert an existing Markdown file directly (structured, scroll only)
 npx dense-explain notes.md
+
+# Preview a fragment: auto-wrap it in a real page; --png captures it
+npx dense-explain preview part.mdx --png --json
+
+# Capture just one section or element (implies --png)
+npx dense-explain preview part.mdx --png-section "Key mechanism"
+npx dense-explain preview part.mdx --png-selector "#preview"
+
+# Choose the image path (default: beside the HTML, same stem)
+npx dense-explain preview part.mdx --png-output shots/hero.png
 ```
 
 Existing outputs are overwritten, and `guide` also overwrites `assets/` beside
@@ -40,6 +50,11 @@ become sections; unambiguous blocks — plain-text tables, ordered steps, task
 lists, code fences — become dense components; everything else stays faithful
 prose) and built through the same pipeline. `--plain` skips the structured
 upgrades; `--emit-mdx <file>` also writes the generated MDX.
+
+`preview` builds a fragment or full document and, with `--png`, screenshots it
+with an installed Chrome/Edge. Captures wait for React and webfonts, so they are
+not blank; `--png-section` / `--png-selector` clip to one section or element.
+Screenshots need Node 22+ (global WebSocket); the rest of the CLI runs on Node 18+.
 
 Mermaid-syntax diagrams are rendered by Pele, which ships inline: diagrams need
 no chart CDN, and a document without `<Mermaid>` drops the renderer entirely.

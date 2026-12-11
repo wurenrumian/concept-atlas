@@ -49,6 +49,9 @@ function usage() {
   );
   console.log('  npx dense-explain render <input.mdx|input.md>... [-o output.html|dir]');
   console.log(
+    '  npx dense-explain preview <input.mdx|input.md> [--png] [--png-selector <css>|--png-section <title>] [--png-output <file>] [-o output.html|dir]'
+  );
+  console.log(
     '  npx dense-explain validate <input.mdx|input.md> [--mode scroll] [--strict] [--json]'
   );
   console.log('  npx dense-explain create <output.mdx> [--mode scroll]');
@@ -66,6 +69,9 @@ function usage() {
   console.log('  --help shows this text; --version prints the package version.');
   console.log(
     '  Multiple inputs build in parallel (default 2 at a time, cap 4); -o is then a directory.'
+  );
+  console.log(
+    '  preview wraps a bare fragment in a real ScrollDocument and can screenshot it: --png captures the whole page, --png-selector <css> / --png-section <title> capture one element. Screenshots use an installed Chrome/Edge and need Node 22+; everything else still runs on Node 18+.'
   );
   console.log(
     '  Figures are kept as relative links by default (small HTML; ship the assets/ dir beside it). --inline-assets bakes every local image into the HTML as base64 instead; a per-tag inline={true|false} on <Figure> overrides that for one image. --link-assets is kept as an explicit alias for the default.'
@@ -133,7 +139,7 @@ const BOOLEAN_FLAGS = new Set([
   '--version',
   '-v'
 ]);
-const COMMAND_NAMES = ['help', 'create', 'new', 'render', 'validate', 'guide'];
+const COMMAND_NAMES = ['help', 'create', 'new', 'render', 'preview', 'validate', 'guide'];
 
 /** Splits argv into flags, flag values and positional arguments. */
 function parseFlags(argv) {
@@ -228,6 +234,13 @@ function printDiagnostics(
 
 const { command, rest } = extractCommand(args);
 args = rest;
+
+// The preview command owns its own flag surface (it also forwards build flags
+// to this CLI), so dispatch before the generic flag validation below.
+if (command === 'preview') {
+  const { previewCommand } = await import('./preview.mjs');
+  process.exit(await previewCommand(args));
+}
 
 if (args.includes('--help') || args.includes('-h')) {
   usage();

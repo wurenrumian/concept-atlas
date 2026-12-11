@@ -62,11 +62,15 @@ npx dense-explain article.mdx --mode scroll --skin ember --default-mode light --
 # 现成的 Markdown 直接转（结构化直转，只出 scroll；--plain 只保真排版）
 npx dense-explain notes.md
 
+# 局部预览：片段自动包进真实页面；--png 截图，--png-section 只截一个章节
+npx dense-explain preview part.mdx --png --json
+npx dense-explain preview part.mdx --png-section "关键机制"
+
 # 图表（<Mermaid>）由 Pele 内联渲染，不依赖图表 CDN；图片默认外链，需要时全部内联（单张图也可用 inline prop 覆盖）
 npx dense-explain article.mdx --mode scroll --inline-assets
 ```
 
-使用 `-o` 指定输出路径；已有输出会被直接覆盖，`guide` 还会覆盖输出目录旁的 `assets/`（`--force` 保留为兼容用的空操作）。`create` / `guide` 只生成 `scroll` 页面；`validate` 和编译省略 `--mode` 时会自动识别外壳（只有 scroll）。`--mode atlas` 已移除，传入会直接报错。校验未通过时构建会被阻止，可用 `--no-validate` 强制跳过。
+使用 `-o` 指定输出路径；已有输出会被直接覆盖，`guide` 还会覆盖输出目录旁的 `assets/`（`--force` 保留为兼容用的空操作）。`create` / `guide` 只生成 `scroll` 页面；`validate` 和编译省略 `--mode` 时会自动识别外壳（只有 scroll）。`--mode atlas` 已移除，传入会直接报错。校验未通过时构建会被阻止，可用 `--no-validate` 强制跳过。`preview` 的截图调用本机 Chrome/Edge（Node 22+），会等 React 与字体完成再截；`--png-selector` 可按 CSS 选择器截取任意元素。
 
 ## 页面外壳（`scroll`）
 
