@@ -1,6 +1,6 @@
 {
   "name": "dense-explain",
-  "version": "5.0.2",
+  "version": "5.1.0",
   "description": "基于 Markdown/MDX 的结构化知识讲解模板",
   "type": "module",
   "private": true,
@@ -16,6 +16,7 @@
     "format": "prettier --write --cache \"src/**/*.{js,jsx}\" \"scripts/**/*.mjs\" \"test/**/*.mjs\" \"packages/dense-explain/bin/**/*.mjs\" \"*.js\" && npm run sync",
     "format:check": "prettier --check --cache \"src/**/*.{js,jsx}\" \"scripts/**/*.mjs\" \"test/**/*.mjs\" \"packages/dense-explain/bin/**/*.mjs\" \"*.js\"",
     "build": "node scripts/validate-content.mjs && node scripts/build.mjs",
+    "fixture": "node scripts/render-fixture.mjs",
     "verify": "node scripts/verify.mjs",
     "verify:quick": "node scripts/verify.mjs --quick",
     "preview": "vite preview"
