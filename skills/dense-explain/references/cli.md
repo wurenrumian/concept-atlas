@@ -63,15 +63,17 @@ npx dense-explain serve --stop
 
 `preview --live` 把同一个渲染器常驻在后台：一次 Vite 冷启动后，React、组件和样式的模块图留在内存里，改一次文档只重算它自己的 MDX。实测同一片段：一次性 `preview` 每次约 6s（含新进程与整页打包），`--live` 热后渲染约 4–30ms、取图约 2s（每次新起 Chrome）。第一条 `--live` 会自动启动后台服务，之后直接复用；不需要记端口，也不需要直接调用 HTTP。
 
+推荐把它当作**全机共享的迭代层**：同一文档会改两次以上、多个 agent 并行修改/评审、或需要反复按章节看图时默认用 `--live`；一次性快照和最终交付仍走普通 `preview` / `build`。
+
 - `preview <file> --live`：返回预览 URL（`--json` 里是 `url`），适合人打开或 agent 反复修改校验；支持透传 `--skin` / `--style` / `--default-mode` / `--plain` 按次生效，无需重启共享服务。
 - `preview <file> --live --png [--png-section <标题>|--png-selector <css>] [--png-output <file>]`：返回 PNG 路径（`--json` 里是 `png`），其余截图参数与 `preview` 相同。
 - `serve --status` / `serve --stop`：查看或关闭**这台机器共享的**后台服务；后台服务默认空闲 10 分钟后自退，改上限用 `serve --idle 30s|10m|0`。
-- **多 agent 共享**：默认一台机器共用 `~/.dense-explain/server.json` 的同一后台实例，不同文档按路径自动隔离 session；多 agent 并行时，建议由协调者先执行一次 `preview <file> --live` 预热，单个 worker **不要**运行 `serve --stop`（避免误停同伴正在用的服务），`--png` 每次新起 Chrome，集中验图宜错峰。
+- **多 agent 共享**：默认一台机器共用 `~/.dense-explain/server.json` 的同一后台实例；第一个 `--live` 冷启动，其他 agent/项目直接复用，不要为每个任务单独启动 `serve`。不同文档按路径隔离 session，可以并行；同一个文件被并发修改会互相覆盖，必须串行。协调者负责预热、`serve --status` / `--stop` 和启动参数，普通 worker **不要**运行 `serve --stop`；评审可能持续很久时，协调者在预热前用 `serve --detach --idle 0`（或较长值）启动实例，若已有实例需先 `serve --stop` 再按该参数重启（`--idle` 不能热改），避免 10 分钟无请求自退后旧 URL 失效。`--png` 每次新起 Chrome，集中验图宜错峰。
 - `--root <dir>` 只是可选白名单；默认不限目录，任何本地 `.md/.mdx` 都按绝对路径读取。临时片段与截图写在用户目录下的 `.dense-explain/`，带相对图片的真实文档从原文件位置提供。
 - 服务只绑 `127.0.0.1`，没有 token 或账号；`--live` 启动的是隐藏后台进程（`windowsHide`），不占终端、不弹控制台。不要把它暴露到局域网。
 - 渲染器按文档自动取舍：纯文本页不加载 KaTeX/Pele；首次出现 `<Math>`/`<MathBlock>`/`<Mermaid>` 时模块图自动升级（一次性约 2s）。需要强制关闭或保留全部时，用 `serve --features text|full`（`preview --live` 不接收该参数）。
 - `serve --port 0|N` 控制端口，默认 0 由系统分配（固定端口可能落在系统保留段，未必能绑）；`preview --live` 会自动读取共享实例地址，不需要传端口。
-- 服务是迭代与验图形态；交付仍走不带 `--live` 的 `preview` / `build` 单文件产物。两者使用同一组件、CSS 和主题，但服务不内联字体/图片，也不压缩。
+- 服务是迭代与验图形态；交付仍走不带 `--live` 的 `preview` / `build` 单文件产物。两者使用同一组件、CSS 和主题，但服务不内联字体/图片，也不压缩；共享 server 只加速 render 和截图，最终 `build` 仍是一次独立完整构建。
 
 `serve` 还接受 `--root <dir>`、`--open <file>`、`--detach` 和 `--features` / `--idle` / `--port`；这些启动参数只属于 `serve`，`preview --live` 只负责自动起停并转发文档、外观与截图参数。
 

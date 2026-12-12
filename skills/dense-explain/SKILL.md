@@ -34,8 +34,18 @@ description: 把主题、source document 或现成的 Markdown 文件整理成�
    npx dense-explain <file>.mdx [-o out.html]
    ```
    校验错误（error）会阻止构建。只有有明确理由时才使用 `--no-validate`。`.md` 一般直接编译出 HTML（`npx dense-explain <file>.md [-o out.html]`）；直转不保留中间 MDX 文件（构建时临时落盘后删除），只有用户明确要留底或审计转换结果时才加 `--emit-mdx <path>`，不要把它当默认交付物。
-7. **验证结果。** 确认 HTML 文件存在。需要看局部最终效果、或没有浏览器工具时，用 `preview` 校验并截图（等待 React 挂载并尽量等字体，比自行截屏可靠）。若要在文档上**反复改、反复看**，**优先加 `--live`**：`npx dense-explain preview <file> --live [--png] [--png-section <标题>]`（`--json` 返回 `url`/`png`）。第一条 `--live` 会在后台起一个全机共享的隐藏服务（不占终端、不弹窗；本机 loopback，无 token），之后每次只重算该文档的 MDX（热后毫秒级），不同文档按路径自动隔离 session；多 agent 并行时单个 worker **不要**运行 `npx dense-explain serve --stop`（避免关掉同伴的共享服务），交给协调者收尾或等后台服务按默认 10 分钟空闲自退。交付前仍用不带 `--live` 的 `preview`/build 确认单文件产物。有浏览器工具时也可打开页面，检查标题、目录导航与每个图表、流程图、配图、标签页和引用，修复空白或损坏的交互；否则说明未验证范围。
+7. **验证结果。** 确认 HTML 文件存在。需要看局部最终效果、或没有浏览器工具时，用 `preview` 校验并截图（等待 React 挂载并尽量等字体，比自行截屏可靠）。同一文档要反复改、反复看，或由多个 agent 轮流修改/评审时，用 `preview <file> --live [--png] [--png-section <标题>]`（`--json` 返回 `url`/`png`）；它复用全机共享的预览 server，规则见下节。交付前仍用不带 `--live` 的 `preview`/build 确认单文件产物。有浏览器工具时也可打开页面，检查标题、目录导航与每个图表、流程图、配图、标签页和引用，修复空白或损坏的交互；否则说明未验证范围。
 8. **报告结果。** 说明 HTML 路径、校验结果、重构/合并/删除的源材料，以及实际适用的限制；手写流程再给出 MDX 路径，直转流程只有在显式使用 `--emit-mdx` 时才提中间 MDX 路径。图表不依赖图表 CDN（diagrams need no chart CDN），但字体可能远程加载，本地图片除非内联否则仍为链接。不要声称验证过未实际检查的交互。
+
+## 迭代与多 agent：共用预览 server
+
+`preview --live` 不是每个 agent 各起一个预览器，而是全机共享一个后台实例：
+
+- 第一次 `--live` 冷启动，状态在 `~/.dense-explain/server.json`；之后任何 agent、任何项目直接复用，热后 render 约 4–30ms、截图约 2s。不要为每个任务单独启动 `serve`。
+- 不同文档按绝对路径隔离 session，可以并行；同一个文件被并发修改会互相覆盖，必须串行。
+- 协调者负责预热、`serve --status` / `serve --stop` 和启动参数；普通 worker 不要执行 `serve --stop`。
+- 评审可能持续很久时，协调者在预热前用 `serve --detach --idle 0`（或较长值）启动实例；若已有实例，`--idle` 不会热改，需要先 `serve --stop` 再按该参数重启。否则默认 10 分钟无请求会自退、旧 URL 失效。
+- `--live` 只加速 render 和截图，不产出单文件 HTML；最终交付仍用非 live 的 `preview` / `build`，它不会被共享 server 加速。
 
 ## 页面组织
 
