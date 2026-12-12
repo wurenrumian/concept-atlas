@@ -132,8 +132,8 @@ MDX 会把子内容里的 `{}` 当作表达式。含花括号的 LaTeX 必须走
 代码作为字符串传入，多行代码使用模板字符串，避免 MDX 解析花括号：
 
 ```mdx
-<CodeBlock language="bash" title="校验与构建" lineNumbers>{`npx dense-explain validate article.mdx --mode scroll
-npx dense-explain article.mdx --mode scroll`}</CodeBlock>
+<CodeBlock language="bash" title="校验与构建" lineNumbers>{`npx dense-explain validate article.mdx
+npx dense-explain article.mdx`}</CodeBlock>
 ```
 
 `Implementation` 用于节点内的实现语义；`CodeBlock` 是通用代码块。

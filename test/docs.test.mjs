@@ -56,11 +56,10 @@ test('complete MDX examples in the docs validate', () => {
     for (const match of source.matchAll(/```mdx\n([\s\S]*?)```/g)) {
       const example = match[1];
       if (!example.includes('<ScrollDocument')) continue;
-      const mode = 'scroll';
-      const errors = validateMdxSource(example, { mode }).diagnostics.filter(
+      const errors = validateMdxSource(example).diagnostics.filter(
         diagnostic => diagnostic.severity === 'error'
       );
-      assert.deepEqual(errors, [], `${relative} has an invalid ${mode} example`);
+      assert.deepEqual(errors, [], `${relative} has an invalid scroll example`);
     }
   }
 });

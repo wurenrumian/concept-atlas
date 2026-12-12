@@ -45,26 +45,24 @@ let buildCounter = 0;
 function usage() {
   console.log('Usage:');
   console.log(
-    '  npx dense-explain <input.mdx|input.md>... [--mode scroll] [--skin <id>] [--default-mode dark|light|system] [--style <id>] [-o output.html|dir] [--concurrency N] [--plain] [--emit-mdx <file>] [--inline-assets] [--json] [--no-validate]'
+    '  npx dense-explain <input.mdx|input.md>... [--skin <id>] [--default-mode dark|light|system] [--style <id>] [-o output.html|dir] [--concurrency N] [--plain] [--emit-mdx <file>] [--inline-assets] [--json] [--no-validate]'
   );
   console.log('  npx dense-explain render <input.mdx|input.md>... [-o output.html|dir]');
   console.log(
-    '  npx dense-explain preview <input.mdx|input.md> [--png] [--png-selector <css>|--png-section <title>] [--png-output <file>] [-o output.html|dir]'
+    '  npx dense-explain preview <input.mdx|input.md> [--live] [--png] [--png-selector <css>|--png-section <title>] [--png-output <file>] [-o output.html|dir]'
   );
   console.log(
-    '  npx dense-explain validate <input.mdx|input.md> [--mode scroll] [--strict] [--json]'
+    '  npx dense-explain serve [--port 0|number] [--root <dir>] [--open <file.md|file.mdx>] [--detach|--stop|--status] [--idle 10m]'
   );
-  console.log('  npx dense-explain create <output.mdx> [--mode scroll]');
-  console.log('  npx dense-explain guide [--mode scroll] [-o output.mdx]');
+  console.log('  npx dense-explain validate <input.mdx|input.md> [--strict] [--json]');
+  console.log('  npx dense-explain create <output.mdx>');
+  console.log('  npx dense-explain guide [-o output.mdx]');
   console.log('');
   console.log(
-    '  The only shell is scroll; --mode scroll is accepted for compatibility and --mode atlas is rejected (removed in 5.0). Existing outputs are overwritten; guide also overwrites assets/ beside its output. --force is a compatibility no-op.'
+    '  The only shell is scroll (--mode was removed in 6.0). Existing outputs are overwritten; guide also overwrites assets/ beside its output. --force is a compatibility no-op.'
   );
   console.log(
     '  .md inputs are converted in memory to a structured scroll page (headings become sections; unambiguous blocks become dense components) and built through the same pipeline. --plain skips the structured upgrades; --emit-mdx <file> (single input) also writes the generated MDX for inspection.'
-  );
-  console.log(
-    '  The atlas shell was removed in 5.0; migrate ExplainPage/ConceptGraph documents to ScrollDocument/ScrollSection (the validator reports ATLAS_REMOVED).'
   );
   console.log('  --help shows this text; --version prints the package version.');
   console.log(
@@ -117,7 +115,6 @@ function fail(message) {
 }
 
 const VALUE_FLAGS = new Set([
-  '--mode',
   '-o',
   '--output',
   '--concurrency',
@@ -139,7 +136,7 @@ const BOOLEAN_FLAGS = new Set([
   '--version',
   '-v'
 ]);
-const COMMAND_NAMES = ['help', 'create', 'new', 'render', 'preview', 'validate', 'guide'];
+const COMMAND_NAMES = ['help', 'create', 'new', 'render', 'preview', 'serve', 'validate', 'guide'];
 
 /** Splits argv into flags, flag values and positional arguments. */
 function parseFlags(argv) {
@@ -242,6 +239,13 @@ if (command === 'preview') {
   process.exit(await previewCommand(args));
 }
 
+// The live server owns its own flags and stays alive until /close, so it is
+// dispatched before the generic flag validation below as well.
+if (command === 'serve') {
+  const { serveCommand } = await import('./serve.mjs');
+  process.exit(await serveCommand(args));
+}
+
 if (args.includes('--help') || args.includes('-h')) {
   usage();
   process.exit(0);
@@ -255,6 +259,11 @@ if (args.includes('--version') || args.includes('-v')) {
 // Typos like `--mdoe scroll` used to be accepted silently; fail fast instead.
 for (let i = 0; i < args.length; i += 1) {
   const arg = args[i];
+  if (arg === '--mode') {
+    fail(
+      '`--mode` was removed in 6.0: the only shell is scroll, so just drop the flag. (Atlas documents: migrate to ScrollDocument/ScrollSection.)'
+    );
+  }
   if (VALUE_FLAGS.has(arg)) {
     if (i + 1 >= args.length || (args[i + 1].startsWith('-') && args[i + 1].length > 1)) {
       fail(`Missing value for ${arg}`);
@@ -273,14 +282,6 @@ if (command === 'help') {
 }
 
 if (command === 'guide') {
-  const mode = flagValue(args, ['--mode']) || 'scroll';
-  if (mode !== 'scroll') {
-    fail(
-      mode === 'atlas'
-        ? 'The atlas shell was removed in 5.0; the guide is scroll-only now. Migrate atlas documents to ScrollDocument/ScrollSection.'
-        : `Unknown mode: ${mode} (available: scroll)`
-    );
-  }
   const output = path.resolve(
     flagValue(args, ['-o', '--output']) || 'dense-explain-scroll-guide.mdx'
   );
@@ -304,13 +305,7 @@ if (command === 'guide') {
 
 if (command === 'create' || command === 'new') {
   const output = args[0] ? path.resolve(args[0]) : null;
-  const mode = flagValue(args, ['--mode']) || 'scroll';
-  if (mode === 'atlas') {
-    fail(
-      'The atlas shell was removed in 5.0; create scaffolds scroll documents only. Migrate atlas documents to ScrollDocument/ScrollSection.'
-    );
-  }
-  if (!output || path.extname(output).toLowerCase() !== '.mdx' || mode !== 'scroll') {
+  if (!output || path.extname(output).toLowerCase() !== '.mdx') {
     usage();
     process.exit(1);
   }
@@ -340,8 +335,8 @@ if (command === 'create' || command === 'new') {
 </ScrollDocument>
 `;
   await writeFile(output, template, 'utf8');
-  console.log(`Created ${mode} MDX template: ${output}`);
-  console.log(`Tip: run "npx dense-explain guide --mode ${mode}" for a full component reference.`);
+  console.log(`Created MDX template: ${output}`);
+  console.log('Tip: run "npx dense-explain guide" for a full component reference.');
   process.exit(0);
 }
 
@@ -356,8 +351,6 @@ const emitMdx = parsed.values.get('--emit-mdx') || null;
 if (linkAssets && inlineAssets) {
   fail('--link-assets and --inline-assets are mutually exclusive (linking is the default).');
 }
-const modeFlag = parsed.values.get('--mode') || null;
-
 // Compile-time appearance defaults. Invalid values fail fast with the valid
 // options instead of silently baking a broken default into every page.
 let skinFlag = null;
@@ -390,12 +383,6 @@ if (command === 'validate') {
   if (!target || !['.mdx', '.md'].includes(ext) || !(await exists(target))) {
     fail('Provide an existing .mdx or .md file to validate.');
   }
-  if (modeFlag === 'atlas') {
-    fail('The atlas shell was removed in 5.0; omit --mode or pass --mode scroll.');
-  }
-  if (modeFlag && modeFlag !== 'scroll') {
-    fail(`Unknown mode: ${modeFlag} (available: scroll)`);
-  }
   const rawSource = await readFile(target, 'utf8');
   const source =
     ext === '.md'
@@ -408,7 +395,6 @@ if (command === 'validate') {
     source,
     {
       filePath: target,
-      mode: modeFlag,
       strict,
       inlineAssets,
       assetExists: spec => existsSync(path.resolve(path.dirname(target), spec)),
@@ -436,12 +422,6 @@ for (const input of inputs) {
     console.error(`Not an existing .mdx or .md input: ${input}`);
     process.exit(1);
   }
-}
-if (modeFlag === 'atlas') {
-  fail('The atlas shell was removed in 5.0; omit --mode or pass --mode scroll.');
-}
-if (modeFlag && modeFlag !== 'scroll') {
-  fail(`Unknown mode: ${modeFlag} (available: scroll)`);
 }
 if (emitMdx && inputs.length > 1) {
   fail('--emit-mdx writes one generated MDX file; it takes a single input.');
@@ -472,7 +452,6 @@ if (emitMdx) {
 const validations = sources.map((source, index) => {
   const options = {
     filePath: inputs[index],
-    mode: modeFlag,
     strict,
     inlineAssets,
     assetExists: spec => existsSync(path.resolve(path.dirname(inputs[index]), spec)),
@@ -507,10 +486,9 @@ if (errorCount && !skipValidate) {
 
 const jobs = inputs.map((input, index) => {
   const isMarkdown = path.extname(input).toLowerCase() === '.md';
-  const mode = isMarkdown ? 'scroll' : modeFlag || validations[index].carrier;
-  if (!mode || mode !== 'scroll') {
+  if (validations[index].carrier !== 'scroll') {
     console.error(
-      `Could not detect the scroll shell for ${input}; add <ScrollDocument> (atlas was removed in 5.0) or pass --mode scroll.`
+      `Could not detect the scroll shell for ${input}; add <ScrollDocument> (the atlas shell was removed in 5.0).`
     );
     process.exit(1);
   }
@@ -528,7 +506,6 @@ const jobs = inputs.map((input, index) => {
   return {
     input,
     output: outputs[index],
-    mode,
     // Converted .md jobs carry their generated MDX text; buildOne writes it
     // to a temporary .mdx beside the input and removes it afterwards.
     sourceText: isMarkdown ? sources[index] : null,
@@ -557,7 +534,7 @@ if (failures.length) {
 }
 
 async function buildOne(job) {
-  const { input, output, mode, title, features, inlineAssets: inline, sourceText } = job;
+  const { input, output, title, features, inlineAssets: inline, sourceText } = job;
   const templateEntry = 'index.html';
   // Each build gets its own scratch outDir: the template always writes
   // `index.html`, so concurrent builds sharing a directory would
@@ -625,7 +602,7 @@ async function buildOne(job) {
       if (hasBackup) await rm(backup, { force: true });
     }
     console.log(
-      `Built ${mode} HTML: ${output}${title ? `  [tab: ${title}]` : ''}${describeFeatures(features)}${inline ? '  [figures inlined]' : '  [figures linked]'}`
+      `Built HTML: ${output}${title ? `  [tab: ${title}]` : ''}${describeFeatures(features)}${inline ? '  [figures inlined]' : '  [figures linked]'}`
     );
     return { ok: true, input, output };
   } catch (error) {

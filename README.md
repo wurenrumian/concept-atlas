@@ -48,16 +48,16 @@ skill 使用本项目提供的 CLI（npm 包 `dense-explain`）：
 
 ```bash
 # 可选：生成可编译组件参考；会同时覆盖输出目录旁的 assets/
-npx dense-explain guide --mode scroll -o scroll-guide.mdx
+npx dense-explain guide -o scroll-guide.mdx
 
 # 生成可交给 AI 改写的 MDX 起始模板
-npx dense-explain create article.mdx --mode scroll
+npx dense-explain create article.mdx
 
 # 构建前校验内容结构（--json 输出机器可读结果，--strict 提升警告）
-npx dense-explain validate article.mdx --mode scroll
+npx dense-explain validate article.mdx
 
 # 编译为同目录下的独立 HTML（--skin/--default-mode/--style 可烘焙默认外观）
-npx dense-explain article.mdx --mode scroll --skin ember --default-mode light --style manuscript
+npx dense-explain article.mdx --skin ember --default-mode light --style manuscript
 
 # 现成的 Markdown 直接转（结构化直转，只出 scroll；--plain 只保真排版）
 npx dense-explain notes.md
@@ -66,11 +66,19 @@ npx dense-explain notes.md
 npx dense-explain preview part.mdx --png --json
 npx dense-explain preview part.mdx --png-section "关键机制"
 
+# 常驻预览：第一条命令自动起后台服务，之后加 --live 只走热更新
+# 端口由系统分配，不占终端；地址在 --json 的 url 里
+npx dense-explain preview part.mdx --live --json
+npx dense-explain preview part.mdx --live --png --png-section "关键机制"
+npx dense-explain serve --stop
+
 # 图表（<Mermaid>）由 Pele 内联渲染，不依赖图表 CDN；图片默认外链，需要时全部内联（单张图也可用 inline prop 覆盖）
-npx dense-explain article.mdx --mode scroll --inline-assets
+npx dense-explain article.mdx --inline-assets
 ```
 
-使用 `-o` 指定输出路径；已有输出会被直接覆盖，`guide` 还会覆盖输出目录旁的 `assets/`（`--force` 保留为兼容用的空操作）。`create` / `guide` 只生成 `scroll` 页面；`validate` 和编译省略 `--mode` 时会自动识别外壳（只有 scroll）。`--mode atlas` 已移除，传入会直接报错。校验未通过时构建会被阻止，可用 `--no-validate` 强制跳过。`preview` 的截图调用本机 Chrome/Edge（Node 22+），会等 React 与字体完成再截；`--png-selector` 可按 CSS 选择器截取任意元素。
+使用 `-o` 指定输出路径；已有输出会被直接覆盖，`guide` 还会覆盖输出目录旁的 `assets/`（`--force` 保留为兼容用的空操作）。校验未通过时构建会被阻止，可用 `--no-validate` 强制跳过。`preview` 的截图调用本机 Chrome/Edge（Node 22+），会等 React 与字体完成再截；`--png-selector` 可按 CSS 选择器截取任意元素。
+
+`preview --live` 是同一渲染器的常驻形态：第一条命令在后台起一个全机共享的隐藏服务（`~/.dense-explain/server.json`），之后每次 `--live` 只重算该文档的 MDX（热后毫秒级），`--png` 约 2s 出图，且支持 `--skin`/`--style`/`--default-mode`/`--plain` 按次生效。服务只绑 `127.0.0.1`、没有 token，不同文档按路径自动隔离 session，适合单 agent 反复迭代或多 agent 并行共用（多 agent 时由协调者 `serve --stop` 收尾，或等 `--idle 10m` 自动退出）。交付仍用不带 `--live` 的 `build` / `preview` 单文件产物。
 
 ## 页面外壳（`scroll`）
 

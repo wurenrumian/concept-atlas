@@ -45,7 +45,7 @@ test('unknown component names are errors, known names are not', () => {
   assert.ok(KNOWN_COMPONENT_SET.has('Insight'));
 });
 
-test('carrier errors: missing, atlas removed, and mode mismatch', () => {
+test('carrier errors: missing and atlas removed', () => {
   assert.ok(
     errorsOf(validateMdxSource('<ConceptNode id="a" title="a" level="L0" summary="s" />')).includes(
       'CARRIER_MISSING'
@@ -56,9 +56,6 @@ test('carrier errors: missing, atlas removed, and mode mismatch', () => {
     `<ExplainPage id="p" title="T" summary="S"><ScrollDocument><ScrollHeader title="T">x</ScrollHeader></ScrollDocument></ExplainPage>`
   );
   assert.ok(errorsOf(atlasOnly).includes('ATLAS_REMOVED'));
-
-  const mismatch = validateMdxSource(doc(rootContent), { mode: 'atlas' });
-  assert.ok(errorsOf(mismatch).includes('CARRIER_MODE_MISMATCH'));
 });
 
 test('array props accept arrays and reject strings or non-array expressions', () => {

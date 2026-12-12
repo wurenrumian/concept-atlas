@@ -16,18 +16,18 @@ npx dense-explain <args>
 
 ```bash
 # 可选骨架；默认使用 scroll 并覆盖目标文件。
-npx dense-explain create <file>.mdx --mode scroll
+npx dense-explain create <file>.mdx
 
 # 渲染前先校验。
-npx dense-explain validate <file>.mdx --mode scroll
-npx dense-explain validate <file>.mdx --mode scroll --json
+npx dense-explain validate <file>.mdx
+npx dense-explain validate <file>.mdx --json
 
-# 编译；省略 --mode 时检测 MDX 外壳，除非指定 -o，否则写入 MDX 旁。
-npx dense-explain <file>.mdx --mode scroll [-o out.html]
+# 编译；除非指定 -o，否则写入 MDX 旁。
+npx dense-explain <file>.mdx [-o out.html]
 
 # 现成的 Markdown 直接转（结构化直转，只出 scroll；细节见下方“Markdown 直转”）。
 npx dense-explain <file>.md [--plain] [--emit-mdx out.mdx]
-npx dense-explain validate <file>.md --mode scroll
+npx dense-explain validate <file>.md
 
 # 构建多个文档；-o 表示目录。MDX 与 Markdown 可混合输入。
 npx dense-explain a.mdx b.mdx c.mdx -o dist [--concurrency 3]
@@ -41,6 +41,12 @@ npx dense-explain preview part.mdx --png-selector "#preview"
 
 # 指定截图路径（默认与 HTML 同名的 .png）
 npx dense-explain preview part.mdx --png-output shots/hero.png
+
+# 常驻预览：第一条命令后台起服务，之后 --live 只走热更新（毫秒级）
+npx dense-explain preview part.mdx --live --json
+npx dense-explain preview part.mdx --live --png --png-section "关键机制"
+npx dense-explain serve --status
+npx dense-explain serve --stop
 ```
 
 ## 局部预览与截图
@@ -53,9 +59,35 @@ npx dense-explain preview part.mdx --png-output shots/hero.png
 - `--json` 成功时返回 `output`、`png`、`bytes`、`pngBytes`、`ms`、`pngMs`、`fragment` 与 `diagnostics`；章节不存在时错误信息会列出可用章节标题。
 - 预览默认输出到输入旁；仓库内 `npm run fixture` 是同一实现的别名，默认写到 `tmp/preview/`。
 
+## 常驻预览（`preview --live` / `serve`）
+
+`preview --live` 把同一个渲染器常驻在后台：一次 Vite 冷启动后，React、组件和样式的模块图留在内存里，改一次文档只重算它自己的 MDX。实测同一片段：一次性 `preview` 每次约 6s（含新进程与整页打包），`--live` 热后渲染约 4–30ms、取图约 2s（每次新起 Chrome）。第一条 `--live` 会自动启动后台服务，之后直接复用；不需要记端口，也不需要直接调用 HTTP。
+
+- `preview <file> --live`：返回预览 URL（`--json` 里是 `url`），适合人打开或 agent 反复修改校验；支持透传 `--skin` / `--style` / `--default-mode` / `--plain` 按次生效，无需重启共享服务。
+- `preview <file> --live --png [--png-section <标题>|--png-selector <css>] [--png-output <file>]`：返回 PNG 路径（`--json` 里是 `png`），其余截图参数与 `preview` 相同。
+- `serve --status` / `serve --stop`：查看或关闭**这台机器共享的**后台服务；`--idle 10m`（默认）也会在无请求后自动退出。
+- **多 agent 共享**：默认一台机器共用 `~/.dense-explain/server.json` 的同一后台实例，不同文档按路径自动隔离 session；多 agent 并行时，建议由协调者先执行一次 `preview <file> --live` 预热，单个 worker **不要**运行 `serve --stop`（避免误停同伴正在用的服务），`--png` 每次新起 Chrome，集中验图宜错峰。
+- `--root <dir>` 只是可选白名单；默认不限目录，任何本地 `.md/.mdx` 都按绝对路径读取。临时片段与截图写在用户目录下的 `.dense-explain/`，带相对图片的真实文档从原文件位置提供。
+- 服务只绑 `127.0.0.1`，没有 token 或账号；`--live` 启动的是隐藏后台进程（`windowsHide`），不占终端、不弹控制台。不要把它暴露到局域网。
+- 渲染器按文档自动取舍：纯文本页不加载 KaTeX/Pele；首次出现 `<Math>`/`<MathBlock>`/`<Mermaid>` 时模块图自动升级（一次性约 2s）。`--features text` 强制最快但公式/图表不渲染，`--features full` 强制全部保留。
+- 端口默认 `--port 0` 由系统分配（固定端口可能落在系统保留段，未必能绑）；地址只在内部使用，由 `--live` 自己取。
+- 服务是迭代与验图形态；交付仍走不带 `--live` 的 `preview` / `build` 单文件产物。两者使用同一组件、CSS 和主题，但服务不内联字体/图片，也不压缩。
+
+```bash
+# 迭代：第一条起全机共享后台服务，之后每次只重算这一篇
+npx dense-explain preview part.mdx --live --json
+# 只截某个章节（支持 --skin/--style/--default-mode 按次生效）
+npx dense-explain preview part.mdx --live --png --png-section "关键机制"
+# 查看状态 / 全部结束后由协调者统一收尾（多 agent 中单个 worker 不要停）
+npx dense-explain serve --status
+npx dense-explain serve --stop
+```
+
+底层是本地 HTTP（`/render`、`/shot`、`/health`、`/close` 与 `GET /?doc=`），但只作为 CLI 的内部通道；文档与 agent 用法都走上面的命令。
+
 ## Markdown 直转
 
-`.md` 输入在内存里确定性地转换成 `scroll` MDX，再走同一条校验与构建管线（构建时以同目录临时 `.mdx` 落盘、用完删除；相对图片与同目录链接据此不变）。一般用法直接出 HTML；中间 MDX 不是默认交付物，只有用户明确要留底或审计转换结果时才使用 `--emit-mdx`。`--mode atlas` 已移除（5.0），传入会直接报错；存量 atlas 文件请按迁移说明平铺为章节。
+`.md` 输入在内存里确定性地转换成 `scroll` MDX，再走同一条校验与构建管线（构建时以同目录临时 `.mdx` 落盘、用完删除；相对图片与同目录链接据此不变）。一般用法直接出 HTML；中间 MDX 不是默认交付物，只有用户明确要留底或审计转换结果时才使用 `--emit-mdx`。存量 atlas 文件请按迁移说明平铺为章节。
 
 - 映射：frontmatter 的 `title`/`summary`（或 `description`）与首个 H1 变成 `ScrollHeader` 标题，H2 变成 `ScrollSection`，H2 前正文放在章节外。首个 H1 之后再出现的 H1 降级为普通章节。无标题时用文件名。
 - 结构升级（`--plain` 关闭）：单元格为纯文本的 GFM 表格升级为 `DataTable` 且所在章节 `wide` 突破阅读柱；有序短列表（纯文本项）变 `Flow`；任务列表变 `Checklist`；扁平平行短列表变 `ScrollGrid` 双列卡片；引用块变 `Quote`；代码围栏变 `CodeBlock`、语言标记为 mermaid 的围栏变 `<Mermaid>`；独立图片段（alt 非空）变 `Figure`；同一 H2 下相邻短小节（H3）并排成双列网格。判据不满足就保真回落 `ScrollProse`，不改写主张、不猜语义。
@@ -71,7 +103,6 @@ npx dense-explain preview part.mdx --png-output shots/hero.png
 
 | 参数 | 含义 |
 | --- | --- |
-| `--mode scroll` | 唯一页面外壳（5.0 起）。`create` / `guide` 默认为 `scroll`；校验和构建在省略时会检测外壳。指定后，请在各个命令中保持一致。`--mode atlas` 会直接报错（atlas 已移除，存量文件校验报 `ATLAS_REMOVED`，迁移方法见 Markdown 直转一节后的迁移说明）。 |
 | `--plain` | `.md` 直转只保真排版，关闭表格/列表/围栏等结构升级。 |
 | `--emit-mdx <path>` | 单个输入时把生成的 MDX 写到指定路径。 |
 | `--strict` | 将结构性警告提升为校验错误。 |
@@ -101,7 +132,7 @@ npx dense-explain preview part.mdx --png-output shots/hero.png
 仅在用户要求时内置不同的默认值：
 
 ```bash
-npx dense-explain article.mdx --mode scroll \
+npx dense-explain article.mdx \
   --skin ember --default-mode dark --style classic
 ```
 

@@ -8,7 +8,6 @@
 | --- | --- | --- |
 | `UNKNOWN_COMPONENT` | 标签未注册。 | 替换为 `components.md` 中的组件；不要发明别名，但允许用 `Image` 作为 `Figure` 的别名。 |
 | `CARRIER_MISSING` | 未找到页面外壳。 | 只添加一个 `ScrollDocument` 页面外壳。 |
-| `CARRIER_MODE_MISMATCH` | 文件所用页面外壳与 `--mode` 不一致。 | 传入 `--mode scroll`，或转换文件外壳。 |
 | `ATLAS_REMOVED` | 文件仍在用已移除的 atlas 外壳（`ExplainPage`/`ConceptGraph`）。自 5.0 起 atlas 不再受支持。 | 平铺迁移：`ExplainPage` 改为 `ScrollDocument` + `ScrollHeader`（title/summary 照搬），每个 `ConceptNode` 改为一个 `ScrollSection`（title 照搬、summary 并入正文首段），删除 `ConceptGraph` 与 `Children`/`ConceptRef`/`Relation` 行，内层共享组件原样保留。 |
 
 ## Warnings — fix when cheap（警告：成本较低时修复）

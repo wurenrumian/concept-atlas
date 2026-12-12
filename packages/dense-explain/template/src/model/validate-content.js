@@ -338,7 +338,6 @@ const decodeEntities = text =>
  * @param {string} source MDX source text
  * @param {object} [options]
  * @param {string|null} [options.filePath] Absolute path, used for asset checks
- * @param {'scroll'|null} [options.mode] Expected carrier
  * @param {boolean} [options.strict] Accepted for compatibility; no warnings are promoted
  * @param {(file:string)=>boolean} [options.assetExists] Asset existence probe
  * @param {(file:string)=>number|null} [options.assetSize] Asset size probe (bytes)
@@ -346,13 +345,7 @@ const decodeEntities = text =>
  * @returns {{diagnostics:object[], stats:object, carrier:string|null, title:string|null, features:{math:boolean, pele:boolean}}}
  */
 export function analyzeMdxSource(source, options = {}) {
-  const {
-    filePath = null,
-    mode = null,
-    assetExists = null,
-    assetSize = null,
-    inlineAssets = false
-  } = options;
+  const { filePath = null, assetExists = null, assetSize = null, inlineAssets = false } = options;
   const lineStarts = computeLineStarts(source);
   const masked = maskIgnored(source);
   const tags = tokenize(masked);
@@ -512,16 +505,6 @@ export function analyzeMdxSource(source, options = {}) {
   if (!carrier && atlasShellOffset === null) {
     add('error', 'CARRIER_MISSING', '找不到页面外壳：需要 ScrollDocument', 0, null);
   }
-  if (mode && carrier && mode !== carrier) {
-    add(
-      'error',
-      'CARRIER_MODE_MISMATCH',
-      `指定 --mode ${mode}，但文件是 ${carrier} 载体`,
-      0,
-      carrier
-    );
-  }
-
   // RelationMap items carry their own `type`; check them against the
   // relation-type whitelist so example maps can't invent types silently.
   for (const tag of tags) {

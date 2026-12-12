@@ -5,12 +5,12 @@ Dense Explain 的 CLI 直接编译单个 MDX 或 Markdown 文件，不需要初�
 ## 1. 快速开始
 
 ```bash
-# 生成起稿；--mode 默认为 scroll
-npx dense-explain create article.mdx --mode scroll
+# 生成起稿
+npx dense-explain create article.mdx
 
 # 校验后再编译
-npx dense-explain validate article.mdx --mode scroll
-npx dense-explain article.mdx --mode scroll
+npx dense-explain validate article.mdx
+npx dense-explain article.mdx
 ```
 
 把现成的 Markdown 直接转成网页（结构化直转，只支持 `scroll` 外壳）：
@@ -22,21 +22,21 @@ npx dense-explain notes.md --emit-mdx notes.generated.mdx  # 同时留一份生�
 npx dense-explain validate notes.md                        # 校验生成的页面结构
 ```
 
-直转在内存里把 `.md` 包成 `scroll` 外壳并走同一条校验/构建管线（临时同目录 `.mdx` 落盘后删除；`--emit-mdx` 可留底，单输入限定）。映射是确定性的形状升级，不达判据就回落正文：frontmatter 的 `title`/`summary` 与首个 H1 变成页眉，H2 变章节（纯文本表格所在章节会 `wide` 突破阅读柱），单元格为纯文本的表格升级为 `DataTable`、有序短列表变 `Flow`、任务列表变 `Checklist`、平行短列表变双列 `Definition` 卡片、引用块变 `Quote`、代码围栏变 `CodeBlock`、mermaid 围栏变 `<Mermaid>`、独立图片段变 `Figure`；其余块保真进入 `ScrollProse`。指向同目录 `.md` 的链接会改写为 `.html`。注意边界：原始 HTML 标签一律剥除只留文字（自动链接保留，`<img>` 标签与 `<key>` 这类占位符会被删除，`--plain` 也不例外）、HTML 注释删除、围栏外花括号转义、Setext 标题不识别、`$$` 公式与脚注由 GFM/正文排版呈现（公式不升 `<Math>`）。`--mode atlas` 已移除（5.0），传入会直接报错并给出迁移提示。
+直转在内存里把 `.md` 包成 `scroll` 外壳并走同一条校验/构建管线（临时同目录 `.mdx` 落盘后删除；`--emit-mdx` 可留底，单输入限定）。映射是确定性的形状升级，不达判据就回落正文：frontmatter 的 `title`/`summary` 与首个 H1 变成页眉，H2 变章节（纯文本表格所在章节会 `wide` 突破阅读柱），单元格为纯文本的表格升级为 `DataTable`、有序短列表变 `Flow`、任务列表变 `Checklist`、平行短列表变双列 `Definition` 卡片、引用块变 `Quote`、代码围栏变 `CodeBlock`、mermaid 围栏变 `<Mermaid>`、独立图片段变 `Figure`；其余块保真进入 `ScrollProse`。指向同目录 `.md` 的链接会改写为 `.html`。注意边界：原始 HTML 标签一律剥除只留文字（自动链接保留，`<img>` 标签与 `<key>` 这类占位符会被删除，`--plain` 也不例外）、HTML 注释删除、围栏外花括号转义、Setext 标题不识别、`$$` 公式与脚注由 GFM/正文排版呈现（公式不升 `<Math>`）。
 
 默认输出是输入文件同目录下的同名 `.html`。`create`、`guide` 和编译输出都会覆盖已有文件；需要保留旧文件时先换一个输出路径。
 
 连续阅读文档：
 
 ```bash
-npx dense-explain create article.mdx --mode scroll
-npx dense-explain article.mdx --mode scroll -o dist/article.html
+npx dense-explain create article.mdx
+npx dense-explain article.mdx -o dist/article.html
 ```
 
 `guide` 只用于生成一份可编译的组件示例。它会把示例资源复制到输出目录旁的 `assets/`，已有同名文件会被覆盖。skill 已经自带示例，不需要为了学习组件重复生成：
 
 ```bash
-npx dense-explain guide --mode scroll -o scroll-guide.mdx
+npx dense-explain guide -o scroll-guide.mdx
 ```
 
 ## 2. 命令与参数
@@ -47,7 +47,6 @@ npx dense-explain guide --mode scroll -o scroll-guide.mdx
 | `guide` | 输出可编译的组件示例 |
 | `validate <file.mdx\|file.md>` | 校验结构，不生成 HTML；`.md` 校验的是直转生成的页面 |
 | `<file.mdx\|file.md>...` | 校验并编译一个或多个文件；`.md` 只出 `scroll` |
-| `--mode scroll` | 唯一外壳（5.0 起）。`create` / `guide` 默认为 `scroll`，`validate` / 编译省略时自动识别；`--mode atlas` 会直接报错（atlas 已移除，见下方迁移说明） |
 | `--plain` | `.md` 直转只保真排版，不做表格/列表等结构升级 |
 | `--emit-mdx <file>` | 单输入时把生成的 MDX 写到指定路径（`.mdx` 输入即原样复制） |
 | `-o <path>` | 输出文件；多输入时是输出目录 |
@@ -66,15 +65,15 @@ npx dense-explain guide --mode scroll -o scroll-guide.mdx
 校验示例：
 
 ```bash
-npx dense-explain validate article.mdx --mode scroll
-npx dense-explain validate article.mdx --mode scroll --json
-npx dense-explain validate article.mdx --mode scroll --strict
-npx dense-explain validate notes.md --mode scroll
+npx dense-explain validate article.mdx
+npx dense-explain validate article.mdx --json
+npx dense-explain validate article.mdx --strict
+npx dense-explain validate notes.md
 ```
 
-### atlas 已移除（5.0 迁移说明）
+### 存量 atlas 文件迁移
 
-`atlas` 外壳与渲染层已在 5.0 移除：新建文档只能用 `scroll`，`--mode atlas` 会直接报错。存量 atlas 文件校验会报 `ATLAS_REMOVED` 错误，迁移方法：把 `ExplainPage` 改为 `ScrollDocument` + `ScrollHeader`（title/summary 照搬），每个 `ConceptNode` 按文档顺序平铺为一个 `ScrollSection`（title 照搬、summary 并入正文首段或 `Insight`），删除 `ConceptGraph` 与 `Children`/`ConceptRef`/`Relation` 行，内层共享组件（`Definition`、`Flow`、`DataTable` 等）原样保留即可。
+`atlas` 外壳与渲染层已在 5.0 移除。存量 atlas 文件校验会报 `ATLAS_REMOVED` 错误，迁移方法：把 `ExplainPage` 改为 `ScrollDocument` + `ScrollHeader`（title/summary 照搬），每个 `ConceptNode` 按文档顺序平铺为一个 `ScrollSection`（title 照搬、summary 并入正文首段或 `Insight`），删除 `ConceptGraph` 与 `Children`/`ConceptRef`/`Relation` 行，内层共享组件（`Definition`、`Flow`、`DataTable` 等）原样保留即可。
 
 ### 批量编译
 
@@ -205,6 +204,30 @@ node scripts/render-fixture.mjs path/to/fragment.mdx --png
 `--png` 默认截整页，高度自动贴合内容（不会保留 100vh 的空白）；`--png-section "<标题>"` 和 `--png-selector "<css>"` 只截指定范围，适合只关心一个组件或章节的 agent。PNG 默认与 HTML 同名并放在旁边，`--png-output <file>` 可以指定路径（隐含 `--png`）。截图调用本机已安装的 Chrome/Edge，不引入浏览器依赖（找不到时设 `CHROME_PATH` 或传 `--browser <path>`），并等待 React 挂载、字体与首帧完成，避免直接截屏常见的空白页。`--png-wait`（默认 5000ms）是等待上限，`--png-width` / `--png-height` 控制视口，`--png-pad` 给范围截图留白。截图跟随系统深浅色，需要浅色时加 `--default-mode light`。截图需要 Node 22+（全局 WebSocket），其余命令仍是 Node 18+。JSON 结果会多出 `png`、`pngBytes`、`pngMs`；章节不存在时会列出可用章节标题。
 
 真实构建冒烟测试默认跳过以保持 `npm test` 快速；设置 `FIXTURE_BUILD=1`（CI 会设置）后运行。
+
+### 常驻预览（`preview --live`）
+
+`preview --live` 把同一个渲染器常驻在后台：一次 Vite 冷启动后，改文档只重算它自己的 MDX。实测同一片段，一次性 `preview` 每次约 6s（新进程 + 整页打包），`--live` 热后渲染约 4–30ms、取图约 2s。第一条命令自动启动后台服务，之后复用，不需要记端口或直接调用 HTTP。
+
+```bash
+# 迭代：第一条起服务，之后每次只重算这一篇
+npx dense-explain preview part.mdx --live --json
+# 只截某个章节
+npx dense-explain preview part.mdx --live --png --png-section "关键机制"
+# 查看 / 收尾
+npx dense-explain serve --status
+npx dense-explain serve --stop
+```
+
+- `--live` 返回预览 URL（`--json` 的 `url`）；加 `--png` 返回 PNG 路径（`png`），截图参数与普通 `preview` 相同；`--skin` / `--style` / `--default-mode` / `--plain` 也会随单次请求生效，无需重启服务。`--live` 不写单文件 HTML，因此不能与 `-o` 同用。
+- `--root <dir>` 只是可选白名单；默认一台机器共享 `~/.dense-explain/server.json` 的同一个后台服务，任何本地 `.md/.mdx` 都能按绝对路径预览。临时片段与截图放在用户目录下的 `.dense-explain/`，带相对图片的真实文档从原文件位置提供。
+- 服务只绑 `127.0.0.1`，无 token；后台进程带 `windowsHide`，不占终端、不弹控制台。不要暴露到局域网。
+- **多 agent 共用**：不同文档按路径自动隔离 session；多 agent 并行时单个 worker 不要执行 `serve --stop`（它会关闭全机共享的实例），由协调者统一收尾或等 `--idle 10m` 自动退出；`--png` 每次新起 Chrome，集中截图建议错峰。
+- 渲染器按文档自动取舍：纯文本页不加载 KaTeX/Pele，首次出现 `<Math>`/`<MathBlock>`/`<Mermaid>` 时自动升级模块图（一次性约 2s）。`--features text` 最快但不渲染公式/图表，`--features full` 强制完整。
+- `--idle 10m` 默认空闲自退；`serve --status` 查看，`serve --stop` 立即关闭共享服务。端口由系统分配，避免固定端口落在系统保留段。
+- 服务用于迭代与验图；交付仍走不带 `--live` 的 `preview` / `build` 单文件产物（同一组件、CSS、主题；服务不内联字体/图片、不压缩）。
+
+服务测试默认跳过；`FIXTURE_BUILD=1`（CI 会设置）时运行。
 
 构建产物：
 

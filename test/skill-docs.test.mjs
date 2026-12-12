@@ -245,7 +245,11 @@ test('the skill keeps its identity, scope, and progressive-disclosure pointers',
   assert.match(skill, /references\/cli\.md/, 'SKILL.md should route CLI details to its reference');
   assert.match(catalogue, /reserved data attributes with no current visual or model effect/);
   assert.match(diagnostics, /error\|warn line:column CODE message/);
-  assert.match(skill, /--mode scroll --json/, 'JSON validation should keep the selected mode');
+  assert.match(
+    skill,
+    /validate <file>\.mdx --json/,
+    'JSON validation example stays in the workflow'
+  );
   assert.match(
     skill,
     /diagrams need no chart CDN/i,

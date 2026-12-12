@@ -12,16 +12,16 @@ There is a single page shell:
 
 ```bash
 # Optional: learn from a compilable reference; also overwrites assets/ beside the output
-npx dense-explain guide --mode scroll -o scroll-guide.mdx
+npx dense-explain guide -o scroll-guide.mdx
 
 # Scaffold a document skeleton
-npx dense-explain create article.mdx --mode scroll
+npx dense-explain create article.mdx
 
 # Validate structure before building
-npx dense-explain validate article.mdx --mode scroll
+npx dense-explain validate article.mdx
 
 # Compile to a standalone HTML file beside the MDX
-npx dense-explain article.mdx --mode scroll
+npx dense-explain article.mdx
 
 # Convert an existing Markdown file directly (structured, scroll only)
 npx dense-explain notes.md
@@ -35,13 +35,15 @@ npx dense-explain preview part.mdx --png-selector "#preview"
 
 # Choose the image path (default: beside the HTML, same stem)
 npx dense-explain preview part.mdx --png-output shots/hero.png
+
+# Iterate on one document: the first call starts a hidden background server
+npx dense-explain preview part.mdx --live --json
+npx dense-explain preview part.mdx --live --png --png-section "Key mechanism"
+npx dense-explain serve --stop
 ```
 
 Existing outputs are overwritten, and `guide` also overwrites `assets/` beside
-its output. `--force` is accepted for compatibility and is a no-op. `create` and
-`guide` are scroll-only; validation and builds detect the `scroll` shell when
-`--mode` is omitted, and `--mode atlas` is rejected (the atlas shell was
-removed in 5.0). Use `-o` to choose the output path (a directory when passing
+its output. `--force` is accepted for compatibility and is a no-op. Use `-o` to choose the output path (a directory when passing
 several inputs). Validation errors abort the build; `--no-validate` forces a
 knowingly broken build.
 
@@ -55,6 +57,16 @@ upgrades; `--emit-mdx <file>` also writes the generated MDX.
 with an installed Chrome/Edge. Captures wait for React and webfonts, so they are
 not blank; `--png-section` / `--png-selector` clip to one section or element.
 Screenshots need Node 22+ (global WebSocket); the rest of the CLI runs on Node 18+.
+
+`preview --live` keeps the same renderer in memory for repeated edits: the first
+call starts one shared machine-wide hidden background server (state in
+`~/.dense-explain/server.json`), then only the edited MDX is re-transformed
+(milliseconds). It binds `127.0.0.1` only and has no token; `--skin`,
+`--style`, `--default-mode` and `--plain` apply per request, and sessions are
+isolated per document path so multiple agents can share one server safely
+(individual workers should not run `serve --stop`; let the coordinator stop it
+or rely on `--idle 10m`). Delivery still uses the non-live `build`/`preview`,
+which emit the self-contained single-file HTML.
 
 Mermaid-syntax diagrams are rendered by Pele, which ships inline: diagrams need
 no chart CDN, and a document without `<Mermaid>` drops the renderer entirely.

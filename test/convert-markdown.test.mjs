@@ -4,9 +4,7 @@ import { convertMarkdownToScroll, slugifyHeading } from '../src/model/convert-ma
 import { validateMdxSource } from '../src/model/validate-content.js';
 
 const errorsOf = source =>
-  validateMdxSource(source, { mode: 'scroll' }).diagnostics.filter(
-    item => item.severity === 'error'
-  );
+  validateMdxSource(source).diagnostics.filter(item => item.severity === 'error');
 
 test('frontmatter and the first H1 name the document; H2s become sections', () => {
   const output = convertMarkdownToScroll(
@@ -261,7 +259,7 @@ test('a kitchen-sink document converts and validates without errors', () => {
       ''
     ].join('\n')
   );
-  const result = validateMdxSource(output, { mode: 'scroll' });
+  const result = validateMdxSource(output);
   assert.equal(result.carrier, 'scroll');
   assert.deepEqual(errorsOf(output), []);
   assert.match(output, /\\\{JSON\\\}/);

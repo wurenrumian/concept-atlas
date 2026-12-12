@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { existsSync, statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
 import { analyzeMdxSource, countBySeverity } from '../template/src/model/validate-content.js';
 import { normalizeSkin, normalizeStyle } from '../template/src/model/skins.js';
+import { liveStateFile } from './live-state.mjs';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const cliPath = path.join(packageRoot, 'bin', 'cli.mjs');
@@ -37,6 +41,7 @@ const BOOLEAN_FLAGS = new Set([
   '--open',
   '--keep',
   '--plain',
+  '--live',
   '--no-validate',
   '--link-assets',
   '--inline-assets',
@@ -46,6 +51,8 @@ const BOOLEAN_FLAGS = new Set([
   '--version',
   '-v'
 ]);
+
+const execFileAsync = promisify(execFile);
 
 /**
  * Splits a leading YAML-ish frontmatter block from the body. Only blocks that
@@ -143,6 +150,9 @@ single-file preview. Without -o it lands beside the input.
   -o, --output <file|dir>      Output HTML file, or a directory
   --out-dir <dir>              Output directory when -o is omitted
   --json                       Print a machine-readable result on stdout
+  --live                       Iterate against the shared background preview
+                               server: reuse or start it, print its URL, and
+                               skip the single-file build (combine with --png)
   --png                        Screenshot the whole page (height fits content)
   --png-selector <css>         Capture only the element matching this selector
   --png-section <title>        Capture the section whose heading matches
@@ -193,6 +203,7 @@ function parseArgs(argv) {
     open: false,
     keep: false,
     plain: false,
+    live: false,
     validate: true,
     inline: true,
     skin: null,
@@ -225,6 +236,7 @@ function parseArgs(argv) {
       else if (arg === '--open') options.open = true;
       else if (arg === '--keep') options.keep = true;
       else if (arg === '--plain') options.plain = true;
+      else if (arg === '--live') options.live = true;
       else if (arg === '--no-validate') options.validate = false;
       else if (arg === '--inline-assets') options.inline = true;
       else if (arg === '--link-assets') options.inline = false;
@@ -282,7 +294,8 @@ function runCli(cliArgs) {
   return new Promise(resolve => {
     const child = spawn(process.execPath, [cliPath, ...cliArgs], {
       cwd: packageRoot,
-      stdio: ['ignore', 'pipe', 'pipe']
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true
     });
     let output = '';
     child.stdout.on('data', chunk => (output += chunk));
@@ -299,7 +312,7 @@ function openInBrowser(file) {
       : process.platform === 'darwin'
         ? ['open', [file]]
         : ['xdg-open', [file]];
-  const child = spawn(command, args, { detached: true, stdio: 'ignore' });
+  const child = spawn(command, args, { detached: true, stdio: 'ignore', windowsHide: true });
   child.unref();
 }
 
@@ -308,6 +321,138 @@ function printDiagnostics(diagnostics) {
     const severity = item.severity === 'error' ? 'error' : 'warn ';
     console.error(`${severity} ${item.line}:${item.column}  ${item.code}  ${item.message}`);
   }
+}
+
+async function readLiveState() {
+  try {
+    return JSON.parse(await readFile(liveStateFile(), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+async function liveAlive(url) {
+  try {
+    const response = await fetch(`${url.replace(/\/$/, '')}/health`);
+    if (!response.ok) return false;
+    const body = await response.json();
+    return body?.ok === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Reuses the machine's background server, or starts one with `serve --detach`.
+ * The CLI owns both sides, so callers never need to know the port or speak
+ * HTTP themselves.
+ */
+async function ensureLiveServer(options) {
+  const existing = await readLiveState();
+  if (existing?.url && (await liveAlive(existing.url))) return existing;
+
+  const args = [cliPath, 'serve', '--detach', '--json'];
+  for (const [flag, value] of [
+    ['--skin', options.skin],
+    ['--style', options.style],
+    ['--default-mode', options.defaultMode],
+    ['--browser', options.browser]
+  ]) {
+    if (value) args.push(flag, value);
+  }
+  try {
+    const { stdout } = await execFileAsync(process.execPath, args, {
+      cwd: process.cwd(),
+      timeout: 60000,
+      windowsHide: true
+    });
+    return JSON.parse(stdout);
+  } catch (error) {
+    fail(
+      `Could not start the live preview server: ${String(error.stderr || error.message).trim()}`
+    );
+  }
+}
+
+async function postLive(url, route, body) {
+  const response = await fetch(`${url.replace(/\/$/, '')}${route}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  const result = await response.json().catch(() => ({}));
+  return { response, result };
+}
+
+/**
+ * `--live` path: ask the warm server to render or capture this document.
+ * Output is a URL / PNG path, not a single-file HTML; delivery still uses the
+ * non-live path.
+ */
+async function runLive(options, input) {
+  if (options.output || options.outDir) {
+    fail('--live returns a preview URL; drop -o/--out-dir, or omit --live to build HTML.');
+  }
+  const cwd = process.cwd();
+  const relative = path.relative(cwd, input);
+  const label = relative.startsWith('..') ? input : relative.split(path.sep).join('/');
+  // One session per document: a shared machine-wide server keeps each agent's
+  // temporary wrapped source apart.
+  const session = createHash('sha1').update(input).digest('hex').slice(0, 12);
+
+  const state = await ensureLiveServer(options);
+  const body = { doc: input, session };
+  if (options.skin) body.skin = options.skin;
+  if (options.style) body.style = options.style;
+  if (options.defaultMode) body.defaultMode = options.defaultMode;
+  if (options.plain) body.plain = true;
+  if (options.pngSelector) body.selector = options.pngSelector;
+  if (options.pngSection) body.section = options.pngSection;
+  if (options.pngPad) body.pad = options.pngPad;
+  if (options.pngOutput) body.output = path.resolve(options.pngOutput);
+  if (options.png) {
+    body.width = options.pngWidth;
+    body.height = options.pngHeight;
+    body.wait = options.pngWait;
+  }
+
+  const started = Date.now();
+  const { response, result } = await postLive(state.url, options.png ? '/shot' : '/render', body);
+  if (!response.ok || !result.ok) {
+    if (result.diagnostics) printDiagnostics(result.diagnostics);
+    console.error(result.error || `Live preview failed (HTTP ${response.status}).`);
+    return 1;
+  }
+
+  const ms = Date.now() - started;
+  const url = result.url || state.url;
+  if (options.json) {
+    process.stdout.write(
+      `${JSON.stringify(
+        {
+          ok: true,
+          live: true,
+          input,
+          doc: label,
+          url,
+          ...(options.png ? { png: result.png, pngBytes: result.bytes, pngMs: result.ms } : {}),
+          ms,
+          diagnostics: result.diagnostics || []
+        },
+        null,
+        2
+      )}\n`
+    );
+  } else {
+    console.log(`Live preview: ${url}  (${ms}ms)`);
+    if (options.png) {
+      console.log(
+        `Live image: ${result.png}  (${formatBytes(result.bytes)}, ${(result.ms / 1000).toFixed(1)}s)`
+      );
+    }
+  }
+  if (options.open) openInBrowser(url);
+  return 0;
 }
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -516,7 +661,9 @@ async function waitForRender(cdp, sessionId, waitMs, section, selector) {
 
   await Promise.race([
     evaluate(cdp, sessionId, 'document.fonts.ready.then(() => true)', true).catch(() => {}),
-    delay(waitMs)
+    // Cap the font wait: a blocked font CDN must not add the full --png-wait
+    // to every capture. The fallback stack is already painted by then.
+    delay(Math.min(waitMs, 2500))
   ]);
 
   if (section || selector) {
@@ -578,7 +725,7 @@ async function readMetrics(cdp, sessionId, { section, selector, pad }) {
  * `--png-section` clip to one element, which is what an agent wants when it
  * only needs to inspect a single component or section.
  */
-async function captureScreenshot({
+export async function captureScreenshot({
   browser,
   html,
   png,
@@ -589,6 +736,8 @@ async function captureScreenshot({
   section,
   pad
 }) {
+  // `html` is either a built file (preview) or a live http URL (serve).
+  const target = /^https?:/i.test(html) ? html : pathToFileURL(html).href;
   if (typeof WebSocket !== 'function') {
     throw new Error(
       `Screenshots need Node 22+ (global WebSocket); this process is Node ${process.versions.node}.`
@@ -607,7 +756,7 @@ async function captureScreenshot({
       `--user-data-dir=${profile}`,
       'about:blank'
     ],
-    { stdio: ['ignore', 'ignore', 'ignore'] }
+    { stdio: ['ignore', 'ignore', 'ignore'], windowsHide: true }
   );
 
   let cdp = null;
@@ -626,10 +775,13 @@ async function captureScreenshot({
       sessionId
     );
 
-    const loaded = cdp.waitFor('Page.loadEventFired', sessionId, waitMs + 20000);
-    await cdp.send('Page.navigate', { url: pathToFileURL(html).href }, sessionId);
-    await loaded;
-
+    // Wait for the navigation to commit (the new JS context exists) but not for
+    // Page.loadEventFired: that waits for every subresource, including a remote
+    // webfont stylesheet, which can stall for many seconds while React has
+    // already mounted.
+    const navigated = cdp.waitFor('Page.frameNavigated', sessionId, 20000);
+    await cdp.send('Page.navigate', { url: target }, sessionId);
+    await navigated.catch(() => {});
     await waitForRender(cdp, sessionId, waitMs, section, selector);
     const metrics = await readMetrics(cdp, sessionId, { section, selector, pad });
     if (metrics.missing) {
@@ -703,6 +855,18 @@ async function runPreview(argv) {
     fail(`Input does not exist: ${input}`);
   }
 
+  const skin = options.skin === null ? null : normalizeSkin(options.skin);
+  if (options.skin !== null && !skin) fail(`Unknown skin: ${options.skin}`);
+  const style = options.style === null ? null : normalizeStyle(options.style);
+  if (options.style !== null && !style) fail(`Unknown component style: ${options.style}`);
+  if (options.defaultMode !== null && !['dark', 'light', 'system'].includes(options.defaultMode)) {
+    fail(`Invalid --default-mode: ${options.defaultMode} (use dark, light or system)`);
+  }
+
+  if (options.live) {
+    return runLive({ ...options, skin, style }, input);
+  }
+
   const raw = await readFile(input, 'utf8');
   let source = raw;
   let title = null;
@@ -720,14 +884,6 @@ async function runPreview(argv) {
     source = wrapped.source;
     title = wrapped.title;
     fragment = wrapped.fragment;
-  }
-
-  const skin = options.skin === null ? null : normalizeSkin(options.skin);
-  if (options.skin !== null && !skin) fail(`Unknown skin: ${options.skin}`);
-  const style = options.style === null ? null : normalizeStyle(options.style);
-  if (options.style !== null && !style) fail(`Unknown component style: ${options.style}`);
-  if (options.defaultMode !== null && !['dark', 'light', 'system'].includes(options.defaultMode)) {
-    fail(`Invalid --default-mode: ${options.defaultMode} (use dark, light or system)`);
   }
 
   const output = resolveOutput(options, input);
