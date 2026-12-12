@@ -231,6 +231,11 @@ function parseArgs(argv) {
       options.version = true;
       continue;
     }
+    if (arg === '--mode') {
+      fail(
+        '`--mode` was removed in 6.0: the only shell is scroll, so just drop the flag. (Atlas documents: migrate to ScrollDocument/ScrollSection.)'
+      );
+    }
     if (BOOLEAN_FLAGS.has(arg)) {
       if (arg === '--json') options.json = true;
       else if (arg === '--open') options.open = true;
