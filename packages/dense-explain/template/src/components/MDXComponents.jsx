@@ -104,8 +104,8 @@ export function Implementation({ language = 'text', title = '实现代码', chil
 Implementation.displayName = 'Implementation';
 
 /**
- * Generic code block for any carrier. `Implementation` is bound to a node's
- * implementation section; `CodeBlock` is meant for shell commands, config,
+ * Generic code block for any carrier. `Implementation` is bound to a section's
+ * implementation block; `CodeBlock` is meant for shell commands, config,
  * output, prompts and pseudocode that live anywhere in a document.
  * Pass the code as a string through `code` (or as children) so MDX parsing and
  * the validator never confuse code with markup.

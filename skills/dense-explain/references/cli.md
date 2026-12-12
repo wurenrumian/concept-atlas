@@ -54,7 +54,7 @@ npx dense-explain serve --stop
 `preview` 把一段不完整的 MDX 包进真实 `ScrollDocument`：没有 `<ScrollHeader>` 时补一个（标题取 frontmatter `title:` 或文件名），没有 `<ScrollSection>` 时再包一层 `<ScrollSection id="preview">`。因此看到的是真实阅读柱、主题和字体下的最终效果，而不是隔离的组件沙箱。完整文档原样构建；`.md` 走结构化直转。
 
 - `--png` 截整页，高度自动贴合内容（不保留视口 min-height 的空白）；`--png-section "<标题>"` 只截标题匹配的章节；`--png-selector "<css>"` 只截匹配元素。裸片段用 `--png-selector "#preview"`。
-- 截图调用本机已安装的 Chrome/Edge（不捆绑浏览器），并等待 React 挂载、字体与首帧完成再截，避免 agent 常遇到的空白图。`--png-wait`（默认 5000ms）是等待上限；`--png-width` / `--png-height` 控制视口；`--png-pad` 给范围截图留白。
+- 截图调用本机已安装的 Chrome/Edge（不捆绑浏览器），并等待 React 挂载与首帧完成，字体则尽量等到就绪（上限 2.5s），避免 agent 常遇到的空白图。`--png-wait`（默认 5000ms）是页面等待上限；`--png-width` / `--png-height` 控制视口；`--png-pad` 给范围截图留白。
 - 截图需要 Node 22+（全局 WebSocket）；其余命令 Node 18+ 可用。找不到浏览器时设 `CHROME_PATH` 或传 `--browser <path>`。
 - `--json` 成功时返回 `output`、`png`、`bytes`、`pngBytes`、`ms`、`pngMs`、`fragment` 与 `diagnostics`；章节不存在时错误信息会列出可用章节标题。
 - 预览默认输出到输入旁；仓库内 `npm run fixture` 是同一实现的别名，默认写到 `tmp/preview/`。
@@ -65,13 +65,15 @@ npx dense-explain serve --stop
 
 - `preview <file> --live`：返回预览 URL（`--json` 里是 `url`），适合人打开或 agent 反复修改校验；支持透传 `--skin` / `--style` / `--default-mode` / `--plain` 按次生效，无需重启共享服务。
 - `preview <file> --live --png [--png-section <标题>|--png-selector <css>] [--png-output <file>]`：返回 PNG 路径（`--json` 里是 `png`），其余截图参数与 `preview` 相同。
-- `serve --status` / `serve --stop`：查看或关闭**这台机器共享的**后台服务；`--idle 10m`（默认）也会在无请求后自动退出。
+- `serve --status` / `serve --stop`：查看或关闭**这台机器共享的**后台服务；后台服务默认空闲 10 分钟后自退，改上限用 `serve --idle 30s|10m|0`。
 - **多 agent 共享**：默认一台机器共用 `~/.dense-explain/server.json` 的同一后台实例，不同文档按路径自动隔离 session；多 agent 并行时，建议由协调者先执行一次 `preview <file> --live` 预热，单个 worker **不要**运行 `serve --stop`（避免误停同伴正在用的服务），`--png` 每次新起 Chrome，集中验图宜错峰。
 - `--root <dir>` 只是可选白名单；默认不限目录，任何本地 `.md/.mdx` 都按绝对路径读取。临时片段与截图写在用户目录下的 `.dense-explain/`，带相对图片的真实文档从原文件位置提供。
 - 服务只绑 `127.0.0.1`，没有 token 或账号；`--live` 启动的是隐藏后台进程（`windowsHide`），不占终端、不弹控制台。不要把它暴露到局域网。
-- 渲染器按文档自动取舍：纯文本页不加载 KaTeX/Pele；首次出现 `<Math>`/`<MathBlock>`/`<Mermaid>` 时模块图自动升级（一次性约 2s）。`--features text` 强制最快但公式/图表不渲染，`--features full` 强制全部保留。
-- 端口默认 `--port 0` 由系统分配（固定端口可能落在系统保留段，未必能绑）；地址只在内部使用，由 `--live` 自己取。
+- 渲染器按文档自动取舍：纯文本页不加载 KaTeX/Pele；首次出现 `<Math>`/`<MathBlock>`/`<Mermaid>` 时模块图自动升级（一次性约 2s）。需要强制关闭或保留全部时，用 `serve --features text|full`（`preview --live` 不接收该参数）。
+- `serve --port 0|N` 控制端口，默认 0 由系统分配（固定端口可能落在系统保留段，未必能绑）；`preview --live` 会自动读取共享实例地址，不需要传端口。
 - 服务是迭代与验图形态；交付仍走不带 `--live` 的 `preview` / `build` 单文件产物。两者使用同一组件、CSS 和主题，但服务不内联字体/图片，也不压缩。
+
+`serve` 还接受 `--root <dir>`、`--open <file>`、`--detach` 和 `--features` / `--idle` / `--port`；这些启动参数只属于 `serve`，`preview --live` 只负责自动起停并转发文档、外观与截图参数。
 
 ```bash
 # 迭代：第一条起全机共享后台服务，之后每次只重算这一篇
@@ -105,7 +107,7 @@ npx dense-explain serve --stop
 | --- | --- |
 | `--plain` | `.md` 直转只保真排版，关闭表格/列表/围栏等结构升级。 |
 | `--emit-mdx <path>` | 单个输入时把生成的 MDX 写到指定路径。 |
-| `--strict` | 将结构性警告提升为校验错误。 |
+| `--strict` | 将警告提升为校验错误。 |
 | `--json` | 机器可读的校验输出。 |
 | `--no-validate` | 跳过校验，并允许构建出损坏的页面。仅在理由明确时使用。 |
 | `--inline-assets` | 将每张本地图片内联为 base64。 |
@@ -127,7 +129,7 @@ npx dense-explain serve --stop
 
 ## 外观
 
-页面提供面向读者的外观菜单：配色（`aurora` 靛蓝、`ember` 金色、`verdant` 森林绿、`sakura` 粉紫、`noir` 墨黑）、深色/浅色模式，以及组件风格（`manuscript` 社论式旁注、`classic` 方框卡片、`shadcn` 细边框极简界面、`elastic` 带边框的可观测性面板）。随附的默认值为 aurora × manuscript × light，选择会持久保存在 localStorage 中。
+页面提供面向读者的外观菜单：配色（`aurora` 靛蓝、`ember` 金色、`verdant` 森林绿、`sakura` 粉紫、`noir` 墨黑）、深色/浅色模式，以及组件风格（`manuscript` 社论式旁注、`classic` 方框卡片、`shadcn` 细边框极简界面、`elastic` 带边框的可观测性面板）。随附的默认值为 aurora × manuscript × 跟随系统，选择会持久保存在 localStorage 中。
 
 仅在用户要求时内置不同的默认值：
 
@@ -145,7 +147,7 @@ npx dense-explain article.mdx \
 - 本地图片默认保持相对链接。请将 `assets/` 目录放在 HTML 旁，或使用 `--inline-assets`。
 - 单图的 `inline={true}` / `inline={false}` 会覆盖该图片的全局参数。
 - 远程图片保持链接，需要网络访问。
-- 切勿为了启用渲染器而添加无意义的 `<Math>` 或 `<Mermaid>` 节点；构建只包含内容实际用到的部分。
+- 切勿为了启用渲染器而添加无意义的 `<Math>` 或 `<Mermaid>` 组件；构建只包含内容实际用到的部分。
 
 ## 版本不匹配
 

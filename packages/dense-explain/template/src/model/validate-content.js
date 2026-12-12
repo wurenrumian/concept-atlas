@@ -338,7 +338,7 @@ const decodeEntities = text =>
  * @param {string} source MDX source text
  * @param {object} [options]
  * @param {string|null} [options.filePath] Absolute path, used for asset checks
- * @param {boolean} [options.strict] Accepted for compatibility; no warnings are promoted
+ * @param {boolean} [options.strict] Promote every warning to an error before returning
  * @param {(file:string)=>boolean} [options.assetExists] Asset existence probe
  * @param {(file:string)=>number|null} [options.assetSize] Asset size probe (bytes)
  * @param {boolean} [options.inlineAssets] Whether the build inlines local images
@@ -569,6 +569,12 @@ export function analyzeMdxSource(source, options = {}) {
           `${tag.name}.${prop}`
         );
       }
+    }
+  }
+
+  if (options.strict) {
+    for (const diagnostic of diagnostics) {
+      if (diagnostic.severity === 'warning') diagnostic.severity = 'error';
     }
   }
 

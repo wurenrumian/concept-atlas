@@ -76,10 +76,9 @@ function readStoredAppearance(fallbackMode) {
 export { readStoredAppearance, normalizeMode, systemColorMode };
 
 /**
- * Shared appearance state for both carriers (atlas & scroll): palette
- * (`data-skin`) x mode (`data-theme`) x component style pack (`data-style`).
- * Applies the attributes on <html> and persists the choice under one
- * localStorage key so both pages stay in sync.
+ * Shared appearance state for the scroll carrier: palette (`data-skin`) x mode
+ * (`data-theme`) x component style pack (`data-style`). Applies the attributes
+ * on <html> and persists the choice under one localStorage key.
  */
 export function useAppearance({ defaultMode = 'system' } = {}) {
   const [appearance, setAppearance] = useState(() =>

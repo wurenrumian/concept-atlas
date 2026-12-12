@@ -21,7 +21,7 @@ description: 把主题、source document 或现成的 Markdown 文件整理成�
 
 1. **确定交付物。** 识别源材料、目标读者、输出路径，以及用户只需要 MDX 还是要编译后的 HTML。只有在选择不明确或会覆盖用户文件时才提问。
 2. **页面外壳固定为 scroll。** 如果已有 `.mdx` 文件，保留其结构，除非用户要求转换。输入是现成的 `.md` 文件且用户只想把它变成网页时，默认走 CLI 的结构化直转（见 `references/cli.md` 的 Markdown 直转一节），不要先通读原文再手写 MDX；只有需要重组论证、补关系或语义讲解时才按下方流程手写。若用户点名要 atlas 式概念图谱，说明该外壳已在 5.0 移除，改用章节 + `RelationMap`/`RelationPath` 组织关系。
-3. **写标签前先查 API。** 在 `references/components.md` 中搜索组件名，只读对应的 props 行；若涉及数组 prop，再搜索 `Shapes and traps` 下的同名条目。未知 prop 会被静默忽略，因此不要猜测。需要完整组合示例时，默认在 `references/scroll-guide.mdx` 中搜索该组件名，不要通读 guide。
+3. **写标签前先查 API。** 在 `references/components.md` 中搜索组件名，只读对应的 props 行；若涉及数组 prop，再搜索 `Shapes and traps` 下的同名条目。未知 prop 会被静默忽略，因此不要猜测。需要组合示例时，默认在 `references/scroll-guide.mdx` 中搜索该组件名，不要通读 guide；`ScrollToc` 是内部组件，`Image` 是 `Figure` 的别名。
 4. **起草语义化 MDX。** 需要时先从 `create` 开始，再应用下方写作约定。仅在需要文档转换、源材料映射或判断完成度时，读取 `references/authoring.md` 的对应章节；其他情况跳过。
 5. **渲染前校验。**
    ```bash
@@ -33,13 +33,13 @@ description: 把主题、source document 或现成的 Markdown 文件整理成�
    ```bash
    npx dense-explain <file>.mdx [-o out.html]
    ```
-   校验错误（error）会阻止构建。只有有明确理由时才使用 `--no-validate`。`.md` 一般直接编译出 HTML（`npx dense-explain <file>.md [-o out.html]`）；直转的中间 MDX 默认不落盘，只有用户明确要留底或审计转换结果时才加 `--emit-mdx <path>`，不要把它当默认交付物。
-7. **验证结果。** 确认 HTML 文件存在。需要看局部最终效果、或没有浏览器工具时，用 `preview` 校验并截图（等待 React 与字体完成，比自行截屏可靠）。若要在文档上**反复改、反复看**，**优先加 `--live`**：`npx dense-explain preview <file> --live [--png] [--png-section <标题>]`（`--json` 返回 `url`/`png`）。第一条 `--live` 会在后台起一个全机共享的隐藏服务（不占终端、不弹窗；本机 loopback，无 token），之后每次只重算该文档的 MDX（热后毫秒级），不同文档按路径自动隔离 session；多 agent 并行时单个 worker **不要**运行 `npx dense-explain serve --stop`（避免关掉同伴的共享服务），交给协调者收尾或等 `--idle 10m` 自动退出。交付前仍用不带 `--live` 的 `preview`/build 确认单文件产物。有浏览器工具时也可打开页面，检查标题、目录导航与每个图表、流程图、配图、标签页和引用，修复空白或损坏的交互；否则说明未验证范围。
+   校验错误（error）会阻止构建。只有有明确理由时才使用 `--no-validate`。`.md` 一般直接编译出 HTML（`npx dense-explain <file>.md [-o out.html]`）；直转不保留中间 MDX 文件（构建时临时落盘后删除），只有用户明确要留底或审计转换结果时才加 `--emit-mdx <path>`，不要把它当默认交付物。
+7. **验证结果。** 确认 HTML 文件存在。需要看局部最终效果、或没有浏览器工具时，用 `preview` 校验并截图（等待 React 挂载并尽量等字体，比自行截屏可靠）。若要在文档上**反复改、反复看**，**优先加 `--live`**：`npx dense-explain preview <file> --live [--png] [--png-section <标题>]`（`--json` 返回 `url`/`png`）。第一条 `--live` 会在后台起一个全机共享的隐藏服务（不占终端、不弹窗；本机 loopback，无 token），之后每次只重算该文档的 MDX（热后毫秒级），不同文档按路径自动隔离 session；多 agent 并行时单个 worker **不要**运行 `npx dense-explain serve --stop`（避免关掉同伴的共享服务），交给协调者收尾或等后台服务按默认 10 分钟空闲自退。交付前仍用不带 `--live` 的 `preview`/build 确认单文件产物。有浏览器工具时也可打开页面，检查标题、目录导航与每个图表、流程图、配图、标签页和引用，修复空白或损坏的交互；否则说明未验证范围。
 8. **报告结果。** 说明 HTML 路径、校验结果、重构/合并/删除的源材料，以及实际适用的限制；手写流程再给出 MDX 路径，直转流程只有在显式使用 `--emit-mdx` 时才提中间 MDX 路径。图表不依赖图表 CDN（diagrams need no chart CDN），但字体可能远程加载，本地图片除非内联否则仍为链接。不要声称验证过未实际检查的交互。
 
 ## 页面组织
 
-页面外壳固定为 scroll：`ScrollDocument` → `ScrollHeader` + `ScrollSection`，章节内使用共享内容组件。按顺序阅读论证、教程、流程或报告是默认形态；探索概念、比较分支、追踪关系时仍用章节组织正文，关系用 `RelationMap` / `RelationPath` / `<Mermaid>` 表达。现成的 `.md` 文件默认走 CLI 结构化直转（见 `references/cli.md`）。页面根据章节标题自动生成目录和阅读进度，不要手工构建导航。用章节与小节标题的层级表达认知深度（总览→阶段→机制→细节→边界）。为 `ScrollHeader title` 提供真实的静态字符串，因为它会成为浏览器标签页标题。
+页面外壳固定为 scroll：`ScrollDocument` → `ScrollHeader` + `ScrollSection`，章节内使用共享内容组件。按顺序阅读论证、教程、流程或报告是默认形态；探索概念、比较分支、追踪关系时仍用章节组织正文，关系用 `RelationMap` / `RelationPath` / `<Mermaid>` 表达。现成的 `.md` 文件默认走 CLI 结构化直转（见 `references/cli.md`）。页面根据章节标题自动生成目录和阅读进度，不要手工构建导航。用章节与小节标题的层级表达认知深度（总览→阶段→机制→细节→边界）。为 `ScrollHeader title` 提供真实的静态字符串，因为它会成为编译产物的浏览器标签页标题。
 
 ## 写作约定
 

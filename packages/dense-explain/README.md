@@ -54,9 +54,10 @@ prose) and built through the same pipeline. `--plain` skips the structured
 upgrades; `--emit-mdx <file>` also writes the generated MDX.
 
 `preview` builds a fragment or full document and, with `--png`, screenshots it
-with an installed Chrome/Edge. Captures wait for React and webfonts, so they are
-not blank; `--png-section` / `--png-selector` clip to one section or element.
-Screenshots need Node 22+ (global WebSocket); the rest of the CLI runs on Node 18+.
+with an installed Chrome/Edge. Captures wait for React and first paint, and make
+a best effort on webfonts (capped at 2.5s), so they are not blank; `--png-section`
+/ `--png-selector` clip to one section or element. Screenshots need Node 22+
+(global WebSocket); the rest of the CLI runs on Node 18+.
 
 `preview --live` keeps the same renderer in memory for repeated edits: the first
 call starts one shared machine-wide hidden background server (state in

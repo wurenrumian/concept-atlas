@@ -123,6 +123,20 @@ test('strict mode keeps a valid scroll document clean and counts severities', ()
   assert.deepEqual(countBySeverity(relaxed.diagnostics), { error: 0, warning: 0 });
 });
 
+test('strict mode promotes every warning to an error', () => {
+  const source = doc(
+    '<Figure id="dup" src="./a.png" alt="a" />\n    <Figure id="dup" src="./b.png" alt="b" />'
+  );
+  const relaxed = validateMdxSource(source);
+  assert.ok(warningsOf(relaxed).includes('FIGURE_DUPLICATE_ID'));
+  assert.deepEqual(errorsOf(relaxed), []);
+
+  const strict = validateMdxSource(source, { strict: true });
+  assert.ok(errorsOf(strict).includes('FIGURE_DUPLICATE_ID'));
+  assert.deepEqual(warningsOf(strict), []);
+  assert.deepEqual(countBySeverity(strict.diagnostics), { error: 1, warning: 0 });
+});
+
 test('data shapes written as prose braces are flagged as MDX expressions', () => {
   const result = validateMdxSource(
     doc(`${rootContent}\n    <Definition>data（{label, value} 数组）</Definition>`)

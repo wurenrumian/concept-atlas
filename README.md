@@ -12,9 +12,9 @@
 ## 核心能力
 
 - **语义优先**：内容只描述概念、层级、证据和关系，默认不直接编写 CSS、坐标或 SVG；只有用户明确要求手工布局时才使用自由定位 prop。
-- **分层组织**：用章节与小节标题从全局概览、主要阶段、局部机制展开到实现细节和边界反例，目录面板自动生成层级导航。
+- **分层组织**：用章节与小节标题从全局概览、主要阶段、局部机制展开到实现细节和边界反例，目录面板自动生成章节导航。
 - **单一页面外壳 `scroll`**：适合连续阅读的长文档；5.0 起 atlas 外壳与渲染层已移除，存量文件按迁移说明平铺为章节。
-- **Markdown 直转**：现成的 `.md` 文件一条命令即可结构化直转为 `scroll` HTML——标题变章节、纯文本表格变整宽表、有序列表变步骤条等形状确定的块自动升级为组件，其余块保真排版；加 `--plain` 只保真不升级。
+- **Markdown 直转**：现成的 `.md` 文件一条命令即可结构化直转为 `scroll` HTML——标题变章节、纯文本表格变整宽表、有序短列表变步骤条等形状确定的块自动升级为组件，其余块保真排版；加 `--plain` 只保真不升级。公式仍需在 MDX 中用 `<Math>` / `<MathBlock>`，`.md` 直转不会把 `$$` 升级为公式。
 - **共享信息组件**：支持 `CodeBlock`（代码、命令与伪代码）、`Insight`、`Flow`、`FrameworkModel`、`MatrixModel`、`Mermaid`、`RelationMap`、`NoteGrid`、`Callout`、`Details`、`Quote`（引用块）、`Columns`、`Grid`、`Stack`、`Tabs`、`CodeTabs`（多段代码切换）、`AnnotatedCode`（行标注代码）、`PropertyList`（规格表）、`TreeView`（层级树）和 `Checklist`（验证清单）等组件。
 - **学习闭环与溯源**：`LearningObjectives`/`KeyQuestion` 开场，`WorkedExample`/`Step` 逐步推演，`Quiz` 即时自测，`KeyTakeaways` 收束；`Source`/`Confidence` 标注来源类型与置信度，`Term` 提供行内术语释义。
 - **数据与行为模型**：`DataTable`（中立表格）、`Metric`（头条数字）、`StateMachine`（状态迁移）、`DecisionTree`（分支决策）、`FeedbackLoop`（反馈回路）和 `CodeDiff`（改动对比）。
@@ -76,9 +76,9 @@ npx dense-explain serve --stop
 npx dense-explain article.mdx --inline-assets
 ```
 
-使用 `-o` 指定输出路径；已有输出会被直接覆盖，`guide` 还会覆盖输出目录旁的 `assets/`（`--force` 保留为兼容用的空操作）。校验未通过时构建会被阻止，可用 `--no-validate` 强制跳过。`preview` 的截图调用本机 Chrome/Edge（Node 22+），会等 React 与字体完成再截；`--png-selector` 可按 CSS 选择器截取任意元素。
+使用 `-o` 指定输出路径；已有输出会被直接覆盖，`guide` 还会覆盖输出目录旁的 `assets/`（`--force` 保留为兼容用的空操作）。校验未通过时构建会被阻止，可用 `--no-validate` 强制跳过。`preview` 的截图调用本机 Chrome/Edge（Node 22+），会等 React 挂载，并尽量等字体就绪（字体等待上限 2.5s）再截；`--png-selector` 可按 CSS 选择器截取任意元素。
 
-`preview --live` 是同一渲染器的常驻形态：第一条命令在后台起一个全机共享的隐藏服务（`~/.dense-explain/server.json`），之后每次 `--live` 只重算该文档的 MDX（热后毫秒级），`--png` 约 2s 出图，且支持 `--skin`/`--style`/`--default-mode`/`--plain` 按次生效。服务只绑 `127.0.0.1`、没有 token，不同文档按路径自动隔离 session，适合单 agent 反复迭代或多 agent 并行共用（多 agent 时由协调者 `serve --stop` 收尾，或等 `--idle 10m` 自动退出）。交付仍用不带 `--live` 的 `build` / `preview` 单文件产物。
+`preview --live` 是同一渲染器的常驻形态：第一条命令在后台起一个全机共享的隐藏服务（`~/.dense-explain/server.json`），之后每次 `--live` 只重算该文档的 MDX（热后毫秒级），`--png` 约 2s 出图，且支持 `--skin`/`--style`/`--default-mode`/`--plain` 按次生效。服务只绑 `127.0.0.1`、没有 token，不同文档按路径自动隔离 session，适合单 agent 反复迭代或多 agent 并行共用（多 agent 时由协调者 `serve --stop` 收尾，或等后台服务按默认 10 分钟空闲自退）。交付仍用不带 `--live` 的 `build` / `preview` 单文件产物。
 
 ## 页面结构（scroll）
 

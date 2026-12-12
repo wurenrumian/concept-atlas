@@ -220,9 +220,7 @@ function printDiagnostics(
     console.error(`${severity} ${where}  ${item.code}  ${item.message}`);
   }
   const { error, warning } = countBySeverity(diagnostics);
-  const scope = carrier
-    ? `${carrier} · ${stats.nodes} 节点 / ${stats.relations} 关系`
-    : '未识别载体';
+  const scope = carrier ? `${carrier} · ${stats.components} 个组件` : '未识别载体';
   if (error) console.error(`校验失败：${error} 个错误，${warning} 个警告（${scope}）`);
   else if (warning) console.error(`校验通过：${warning} 个警告（${scope}）`);
   else console.error(`校验通过：无问题（${scope}）`);
@@ -299,7 +297,7 @@ if (command === 'guide') {
     console.log(`Copied guide assets to ${assetsTarget}`);
   }
   console.log(`Wrote scroll component guide: ${output}`);
-  console.log('Read it to learn every component and its props, then write your own MDX.');
+  console.log('Read it to learn component usage and props, then write your own MDX.');
   process.exit(0);
 }
 

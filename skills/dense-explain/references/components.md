@@ -1,6 +1,6 @@
 # 组件与 prop 参考
 
-不要通读本文件。先搜索组件名，只读命中的 props 行；涉及数组 prop 时，再到 `Shapes and traps` 搜索同名组件。只有需要完整组合示例时，才到 guide 中搜索该组件名。
+不要通读本文件。先搜索组件名，只读命中的 props 行；涉及数组 prop 时，再到 `Shapes and traps` 搜索同名组件。只有需要组合示例时，才到 guide 中搜索该组件名（`ScrollToc` 是内部组件，`Image` 是 `Figure` 别名）。
 
 下表描述的是 **有效的 MDX 作者 API**：渲染器 prop。预留/空操作的兼容 prop 已明确标出（reserved data attributes with no current visual or model effect）。会影响输出的默认值也已列出。除非另有说明，数组 prop 默认为 `[]`；可视化组件 prop 默认为 `width="auto"`、`height="auto"`、`x={0}`、`y={0}` 和 `position="flow"`。
 
@@ -45,7 +45,7 @@
 | `Grid` | `columns` = `auto` (`auto`\|`2`\|`3`\|`4`), `gap` = `md` (`sm`\|`md`\|`lg`), `children` |
 | `Split` | `ratio` = `1fr 1fr`, `children` |
 
-### 节点语义
+### 内容语义
 
 | 组件 | Props |
 | --- | --- |
@@ -143,7 +143,7 @@
 - **`DecisionTree` 的 `branches`** 是 `{condition?, outcome?, note?, tone?, branches: […]}`——嵌套 `branches` 可表示更深层级。
 - **`FeedbackLoop` 的 `nodes`** 是 `{label?, title?, description?}`，`type="balancing"` 会翻转回路极性。
 - **`Chart`** 的 `bar`/`pie` 类型读取 `data={[{label?, x?, value?, y?}]}`，数组元素也可以是数字；`line` 类型读取 `labels` + `series={[{name?, label?, values}]}`。无效的 `type` 值会回退为 `bar`。`unit` 显示在图表标题的徽标中（`CHART · BAR · ms`），不会追加到每个值后。
-- **`RelationMap` 的 `items`** 是 `{from?, source?, type, to?, target?, note?}`，其中 `type` 来自与 `Relation` 相同的白名单；**`RelationPath` 的 `steps`** 是 `{level?, node?, title?, note?, relation?, tone?}`。`node` 是显示标签（不是节点 id），`relation` 标记通往下一步的边。
+- **`RelationMap` 的 `items`** 是 `{from?, source?, type, to?, target?, note?}`，其中 `type` 来自校验器使用的关系类型白名单；**`RelationPath` 的 `steps`** 是 `{level?, node?, title?, note?, relation?, tone?}`。`node` 是显示标签（不是元素 id），`relation` 标记通往下一步的边。
 - **`Math`** 在 children 含花括号时必须提供 `formula`——MDX 会把 `{…}` 读取为表达式。像 `<Math>\log_2 N</Math>` 这样不含花括号的 children 可用，但 `formula` 更安全且更一致。`MathBlock` 添加 `variables={[{symbol?, name?, description?, value?}]}` 和标题。
 - **`CodeTabs` 的 `items`** 是 `{label?, language?, code?}`；**`AnnotatedCode` 的 `notes`** 是 `{line, text?}`，`line` 是 `code` 中从 1 开始的行号。
 - **`Mermaid`** 将图表作为模板字面量传入（`chart={\`flowchart LR …\`}`）；保留反引号包裹层，确保换行保留。读者可从组件标题栏或点击图形打开全屏图表。Pele 将其渲染为内联 SVG，因此图表可离线渲染；其布局与 Mermaid.js 不同，`themeVariables` 不起作用（空操作）——颜色来自页面主题。

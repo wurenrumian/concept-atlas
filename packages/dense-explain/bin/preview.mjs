@@ -179,7 +179,8 @@ document is built unchanged. Frontmatter title: (or the file name) names the
 header.
 
 Screenshots use an installed Chrome/Edge (no bundled browser) and wait for
-React, webfonts and first paint before capturing, so the image is not blank.
+React and first paint, with a best-effort webfont wait (capped at 2.5s), so the
+image is not blank.
 Node 22+ is required for screenshots (global WebSocket).`);
 }
 

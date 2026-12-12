@@ -50,7 +50,7 @@ npx dense-explain guide -o scroll-guide.mdx
 | `--plain` | `.md` 直转只保真排版，不做表格/列表等结构升级 |
 | `--emit-mdx <file>` | 单输入时把生成的 MDX 写到指定路径（`.mdx` 输入即原样复制） |
 | `-o <path>` | 输出文件；多输入时是输出目录 |
-| `--strict` | 把结构警告升级为错误 |
+| `--strict` | 把警告升级为错误 |
 | `--json` | 机器可读输出；批量模式返回数组 |
 | `--no-validate` | 跳过校验，允许生成已知有问题的页面 |
 | `--inline-assets` | 内联全部本地图片 |
@@ -197,13 +197,13 @@ npx dense-explain preview part.mdx --skin ember --default-mode light   # 烘焙�
 node scripts/render-fixture.mjs path/to/fragment.mdx --png
 ```
 
-`npm run fixture -- <file>` 是不带 flag 时的等价快捷方式；PowerShell 下带 flag 会被 npm 自己吞掉，请直接用上面的 `node` 形式。本仓库尚未发布该命令时，用 `node scripts/render-fixture.mjs` 或 `node packages/dense-explain/bin/cli.mjs preview` 调用本地实现。
+`npm run fixture -- <file>` 是不带 flag 时的等价快捷方式；PowerShell 下带 flag 会被 npm 自己吞掉，请直接用上面的 `node` 形式。旧检出若还没有 `npx dense-explain preview`，可用 `node scripts/render-fixture.mjs` 或 `node packages/dense-explain/bin/cli.mjs preview` 调用本地实现。
 
 不是整页的片段会自动包进 `ScrollDocument + ScrollHeader`（片段里已有 `ScrollSection` 时不再多包一层；否则包成 `<ScrollSection id="preview">`），因此预览看到的是真实阅读柱、主题和字体下的最终效果，而不是隔离的组件沙箱。完整文档原样构建；`.md` 走 Markdown 直转。默认内联本地图片（输出不在输入旁时相对路径会失效），`--link-assets` 可改回外链；`--keep` 保留临时包装文件，`--open` 直接在浏览器打开。带验证错误的片段默认不构建，`--no-validate` 可强制。预览走 npm 包模板，与发布路径一致；改完 `src/` 先 `npm run sync` 再看预览。
 
-`--png` 默认截整页，高度自动贴合内容（不会保留 100vh 的空白）；`--png-section "<标题>"` 和 `--png-selector "<css>"` 只截指定范围，适合只关心一个组件或章节的 agent。PNG 默认与 HTML 同名并放在旁边，`--png-output <file>` 可以指定路径（隐含 `--png`）。截图调用本机已安装的 Chrome/Edge，不引入浏览器依赖（找不到时设 `CHROME_PATH` 或传 `--browser <path>`），并等待 React 挂载、字体与首帧完成，避免直接截屏常见的空白页。`--png-wait`（默认 5000ms）是等待上限，`--png-width` / `--png-height` 控制视口，`--png-pad` 给范围截图留白。截图跟随系统深浅色，需要浅色时加 `--default-mode light`。截图需要 Node 22+（全局 WebSocket），其余命令仍是 Node 18+。JSON 结果会多出 `png`、`pngBytes`、`pngMs`；章节不存在时会列出可用章节标题。
+`--png` 默认截整页，高度自动贴合内容（不会保留 100vh 的空白）；`--png-section "<标题>"` 和 `--png-selector "<css>"` 只截指定范围，适合只关心一个组件或章节的 agent。PNG 默认与 HTML 同名并放在旁边，`--png-output <file>` 可以指定路径（隐含 `--png`）。截图调用本机已安装的 Chrome/Edge，不引入浏览器依赖（找不到时设 `CHROME_PATH` 或传 `--browser <path>`），并等待 React 挂载与首帧完成，字体则尽量等到就绪（等待上限 2.5s），避免直接截屏常见的空白页。`--png-wait`（默认 5000ms）是页面等待上限，`--png-width` / `--png-height` 控制视口，`--png-pad` 给范围截图留白。截图跟随系统深浅色，需要浅色时加 `--default-mode light`。截图需要 Node 22+（全局 WebSocket），其余命令仍是 Node 18+。JSON 结果会多出 `png`、`pngBytes`、`pngMs`；章节不存在时会列出可用章节标题。
 
-真实构建冒烟测试默认跳过以保持 `npm test` 快速；设置 `FIXTURE_BUILD=1`（CI 会设置）后运行。
+真实构建冒烟测试默认跳过以保持 `npm test` 快速；设置 `FIXTURE_BUILD=1`（CI 的 `CI=true` 也会启用）后运行。
 
 ### 常驻预览（`preview --live`）
 
@@ -222,16 +222,18 @@ npx dense-explain serve --stop
 - `--live` 返回预览 URL（`--json` 的 `url`）；加 `--png` 返回 PNG 路径（`png`），截图参数与普通 `preview` 相同；`--skin` / `--style` / `--default-mode` / `--plain` 也会随单次请求生效，无需重启服务。`--live` 不写单文件 HTML，因此不能与 `-o` 同用。
 - `--root <dir>` 只是可选白名单；默认一台机器共享 `~/.dense-explain/server.json` 的同一个后台服务，任何本地 `.md/.mdx` 都能按绝对路径预览。临时片段与截图放在用户目录下的 `.dense-explain/`，带相对图片的真实文档从原文件位置提供。
 - 服务只绑 `127.0.0.1`，无 token；后台进程带 `windowsHide`，不占终端、不弹控制台。不要暴露到局域网。
-- **多 agent 共用**：不同文档按路径自动隔离 session；多 agent 并行时单个 worker 不要执行 `serve --stop`（它会关闭全机共享的实例），由协调者统一收尾或等 `--idle 10m` 自动退出；`--png` 每次新起 Chrome，集中截图建议错峰。
-- 渲染器按文档自动取舍：纯文本页不加载 KaTeX/Pele，首次出现 `<Math>`/`<MathBlock>`/`<Mermaid>` 时自动升级模块图（一次性约 2s）。`--features text` 最快但不渲染公式/图表，`--features full` 强制完整。
-- `--idle 10m` 默认空闲自退；`serve --status` 查看，`serve --stop` 立即关闭共享服务。端口由系统分配，避免固定端口落在系统保留段。
+- **多 agent 共用**：不同文档按路径自动隔离 session；多 agent 并行时单个 worker 不要执行 `serve --stop`（它会关闭全机共享的实例），由协调者统一收尾或等后台服务按默认 10 分钟空闲自退；`--png` 每次新起 Chrome，集中截图建议错峰。
+- 渲染器按文档自动取舍：纯文本页不加载 KaTeX/Pele，首次出现 `<Math>`/`<MathBlock>`/`<Mermaid>` 时自动升级模块图（一次性约 2s）。需要强制关闭或保留全部时，用 `serve --features text|full`（`preview --live` 不接收该参数）。
+- 后台服务默认空闲 10 分钟后自退；改上限用 `serve --idle 30s|10m|0`，立即关闭用 `serve --stop`，查看状态用 `serve --status`。端口由系统分配，避免固定端口落在系统保留段。
 - 服务用于迭代与验图；交付仍走不带 `--live` 的 `preview` / `build` 单文件产物（同一组件、CSS、主题；服务不内联字体/图片、不压缩）。
 
-服务测试默认跳过；`FIXTURE_BUILD=1`（CI 会设置）时运行。
+`serve` 的其它参数（`preview --live` 不接收）：`--port 0|N`（默认 0）、`--root <dir>`（可选白名单）、`--open <file>`（启动时的初始文档）、`--features auto|text|full`、`--idle 30s|10m|0`、`--detach`（后台启动，`--live` 自动使用）；`--status` / `--stop` 管理共享实例。
+
+服务测试默认跳过；`FIXTURE_BUILD=1`（CI 的 `CI=true` 也会启用）时运行。
 
 构建产物：
 
-- `dist/index.html`：Scroll 连续阅读示例（含全部共享组件演示）。
+- `dist/index.html`：Scroll 连续阅读示例，覆盖主要作者组件（`ScrollToc` 为内部组件，`Image` 是 `Figure` 别名，不单独演示）。
 
 该文件内联 JS/CSS，可直接分发；仓库 demo 构建会强制内联示例图片，字体仍遵循上一节的远程加载与离线回退规则。
 
@@ -242,7 +244,7 @@ content/scroll-guide.mdx      # Scroll 连续阅读示例
 content/compile-runtime.mdx   # 长文编译与运行示例（scroll）
 content/md-direct-demo.md     # Markdown 直转演示源文件
 src/main.jsx                  # Scroll 演示入口
-src/app/                      # 外观状态（use-appearance）
+src/app/                      # 外观状态与载体入口（use-appearance、ScrollApp、boot）
 src/components/               # MDX 组件实现
 src/model/                    # 校验、引用、图编号、关系类型、皮肤与 Markdown 转换
 src/styles/                   # 基础样式、皮肤、组件风格与动效

@@ -2,10 +2,10 @@
  * Figure numbering registry shared by <Figure> and <FigureRef>.
  *
  * Numbers are assigned per *scope*: a scroll document numbers its figures in
- * document order, while an atlas node numbers only the figures it shows. The
- * <FigureScope> context supplies that key, so browsing from one node to another
- * does not leak a running count between them. Registration is idempotent, so a
- * figure that re-renders (or remounts under React StrictMode) keeps its number.
+ * document order. The <FigureScope> context supplies that key, so embedded
+ * documents (or future carriers) can keep separate counters. Registration is
+ * idempotent, so a figure that re-renders (or remounts under React StrictMode)
+ * keeps its number.
  *
  * The store is module-level for the same reason as citations.js: a <FigureRef>
  * may appear before the <Figure> it points at, so the reference subscribes and

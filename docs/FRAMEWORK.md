@@ -80,7 +80,7 @@ Scroll 用章节组织阅读顺序，共享组件直接放在章节中。
 问题 → 定义 → 机制 → 证据 → 例子 → 边界 → 结论
 ```
 
-不要把同一段文字同时放进 `Overview`、`Definition` 和 `Insight`。每个组件都应增加新信息；只有标题或摘要的节点应补充内容或合并掉。密度没有固定配额，不要为了凑数拆段或编造证据。
+不要把同一段文字同时放进 `Overview`、`Definition` 和 `Insight`。每个组件都应增加新信息；只有标题或摘要的区块应补充内容或合并掉。密度没有固定配额，不要为了凑数拆段或编造证据。
 
 ## 4. 常见语法陷阱
 
@@ -130,7 +130,7 @@ MDX 会把子内容里的 `{}` 当作表达式。含花括号的 LaTeX 必须走
 npx dense-explain article.mdx`}</CodeBlock>
 ```
 
-`Implementation` 用于节点内的实现语义；`CodeBlock` 是通用代码块。
+`Implementation` 用于章节内的实现语义；`CodeBlock` 是通用代码块。
 
 ### Figure 与引用
 
