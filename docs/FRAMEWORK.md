@@ -4,17 +4,11 @@ Dense Explain 用语义化 MDX 描述知识结构、证据和关系，再把它�
 
 完整组件 API 见 [`skills/dense-explain/references/components.md`](../skills/dense-explain/references/components.md)；CLI 命令见 [`USAGE.md`](./USAGE.md)。
 
-## 1. 先选页面外壳
+## 1. 页面结构
 
-自 5.0 起只有一个页面外壳：`scroll`。按顺序阅读论证、教程、过程或报告一律用 `ScrollDocument` + `ScrollHeader` + `ScrollSection`；探索概念、比较分支、追踪关系也用章节组织，需要关系图时使用 `RelationMap` / `RelationPath` / `<Mermaid>`。
+页面外壳固定为 `scroll`：`ScrollDocument` → `ScrollHeader` + `ScrollSection`。按顺序阅读论证、教程、过程或报告是默认形态；探索概念、比较分支、追踪关系时仍用章节组织，需要关系图时使用 `RelationMap` / `RelationPath` / `<Mermaid>`。
 
-| 读者任务 | 外壳 | 必要结构 |
-| --- | --- | --- |
-| 顺序阅读论证、教程、过程或报告 | `scroll` | `ScrollDocument` → `ScrollHeader` + `ScrollSection` |
-| 探索概念、比较分支、追踪关系 | `scroll` | 章节（section）组织内容，关系用 `RelationMap` / `RelationPath` 表达 |
-| 存量 atlas MDX（5.0 已移除） | 迁移到 `scroll` | 校验会报 `ATLAS_REMOVED`；`ExplainPage` 改为 `ScrollDocument` + `ScrollHeader`，每个 `ConceptNode` 平铺为一个 `ScrollSection`，删除图谱/引用行，内层共享组件原样保留 |
-
-一个文件只使用 `scroll` 外壳。迁移存量文件时只转换外层结构，不重写内部语义组件。
+存量 atlas 文件（外壳已于 5.0 移除）校验会报 `ATLAS_REMOVED`：把 `ExplainPage` 改为 `ScrollDocument` + `ScrollHeader`，每个 `ConceptNode` 平铺为一个 `ScrollSection`，删除图谱/引用行，内层共享组件原样保留——迁移只转换外层结构，不重写内部语义组件。
 
 现成的 Markdown 文档不必先手写成 MDX：CLI 的结构化直转（见 [`USAGE.md`](./USAGE.md)）会按标题与块形状生成 `scroll` 页面，形状不确定的块保真回落正文。
 

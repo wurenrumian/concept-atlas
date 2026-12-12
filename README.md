@@ -26,7 +26,7 @@
 
 ## 文档导航
 
-- [内容编写指南](docs/FRAMEWORK.md)：选择外壳、编写语义 MDX、使用组件。
+- [内容编写指南](docs/FRAMEWORK.md)：页面结构、编写语义 MDX、使用组件。
 - [CLI 与开发指南](docs/USAGE.md)：构建、资源、外观、仓库开发与发布。
 - [完整文档索引](docs/README.md)。
 
@@ -80,7 +80,7 @@ npx dense-explain article.mdx --inline-assets
 
 `preview --live` 是同一渲染器的常驻形态：第一条命令在后台起一个全机共享的隐藏服务（`~/.dense-explain/server.json`），之后每次 `--live` 只重算该文档的 MDX（热后毫秒级），`--png` 约 2s 出图，且支持 `--skin`/`--style`/`--default-mode`/`--plain` 按次生效。服务只绑 `127.0.0.1`、没有 token，不同文档按路径自动隔离 session，适合单 agent 反复迭代或多 agent 并行共用（多 agent 时由协调者 `serve --stop` 收尾，或等 `--idle 10m` 自动退出）。交付仍用不带 `--live` 的 `build` / `preview` 单文件产物。
 
-## 页面外壳（`scroll`）
+## 页面结构（scroll）
 
 以 `ScrollDocument`、`ScrollHeader`、`ScrollSection`、`ScrollProse` 和 `ScrollGrid` 构成连续文档。适合教程、文章、研究笔记和需要顺序阅读的内容；需要比较分支或追踪关系时用章节组织正文，关系图用 `RelationMap` / `RelationPath` / `<Mermaid>` 表达。
 
@@ -107,7 +107,7 @@ npx dense-explain article.mdx --inline-assets
 - 保持 MDX 语义化，让 agent 或作者专注于知识内容。
 - 每个重要概念提供清晰的主张式标题、一句话摘要、证据或机制说明。
 - 存量 `atlas` 文件迁移到 `scroll`：`ExplainPage` 改为 `ScrollDocument` + `ScrollHeader`，每个 `ConceptNode` 平铺为一个 `ScrollSection`，删除图谱/引用行，内层共享组件原样保留（校验会报 `ATLAS_REMOVED` 直到迁移完成）。
-- 为 `scroll` 使用对应的文档外壳，并通过 `spacing="compact|comfortable|airy"` 调整整体节奏。
+- 通过 `ScrollDocument` 的 `spacing="compact|comfortable|airy"` 调整整体节奏。
 - 使用组件文档规定的数据结构，例如 `Flow.steps`、`Timeline.events`、表格行和模型数据。
 
 更多组件参数和内容规范见 [docs/FRAMEWORK.md](docs/FRAMEWORK.md)、[docs/USAGE.md](docs/USAGE.md) 与 [docs/README.md](docs/README.md)。

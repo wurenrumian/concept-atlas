@@ -2,11 +2,10 @@
 
 仅在需要文档转换、源材料映射或判断草稿完成度时阅读本文；按章节标题搜索，不要通读。组件 API 见 `components.md`；本文规定结构、忠实度和停止条件。
 
-## 根据阅读任务选择页面外壳
+## 页面外壳固定为 scroll
 
-- 默认选择 `scroll`：新建文档唯一推荐外壳，适合教程、报告、操作流程、长篇解释与顺序论证。
-- 自 5.0 起只有 `scroll` 外壳。存量 atlas 文件校验会报 `ATLAS_REMOVED`，按下面的迁移方法平铺为章节后再构建。
-- 若 `.mdx` 文件已存在且是 scroll 外壳，检测并保留，除非用户要求转换；若是 atlas 外壳，按下面的迁移方法转换。
+- 页面外壳固定为 `scroll`，适合教程、报告、操作流程、长篇解释与顺序论证；探索关系时用章节组织正文，再以 `RelationMap` / `RelationPath` / `<Mermaid>` 表达关系。
+- 若 `.mdx` 文件已存在，保留其结构，除非用户要求转换；若校验报 `ATLAS_REMOVED`，按下面的迁移方法平铺为章节后再构建。
 - 若输入是现成的 `.md` 文件且用户只想要网页，先用 CLI 结构化直转（见 `cli.md` 的 Markdown 直转一节），不要直接进入下面的手写转换流程。
 - 存量 atlas 迁移：`ExplainPage` 改为 `ScrollDocument` + `ScrollHeader`（title/summary 照搬），每个 `ConceptNode` 改为一个 `ScrollSection`（title 照搬、summary 并入正文首段），删除 `ConceptGraph` 与 `Children`/`ConceptRef`/`Relation` 行，内层共享组件原样保留。
 

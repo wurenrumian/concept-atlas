@@ -15,7 +15,7 @@ npx dense-explain <args>
 ## 核心命令
 
 ```bash
-# 可选骨架；默认使用 scroll 并覆盖目标文件。
+# 可选骨架；会覆盖目标文件。
 npx dense-explain create <file>.mdx
 
 # 渲染前先校验。
@@ -25,7 +25,7 @@ npx dense-explain validate <file>.mdx --json
 # 编译；除非指定 -o，否则写入 MDX 旁。
 npx dense-explain <file>.mdx [-o out.html]
 
-# 现成的 Markdown 直接转（结构化直转，只出 scroll；细节见下方“Markdown 直转”）。
+# 现成的 Markdown 直接转（结构化直转；细节见下方“Markdown 直转”）。
 npx dense-explain <file>.md [--plain] [--emit-mdx out.mdx]
 npx dense-explain validate <file>.md
 

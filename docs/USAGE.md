@@ -13,7 +13,7 @@ npx dense-explain validate article.mdx
 npx dense-explain article.mdx
 ```
 
-把现成的 Markdown 直接转成网页（结构化直转，只支持 `scroll` 外壳）：
+把现成的 Markdown 直接转成网页（结构化直转）：
 
 ```bash
 npx dense-explain notes.md
@@ -22,7 +22,7 @@ npx dense-explain notes.md --emit-mdx notes.generated.mdx  # 同时留一份生�
 npx dense-explain validate notes.md                        # 校验生成的页面结构
 ```
 
-直转在内存里把 `.md` 包成 `scroll` 外壳并走同一条校验/构建管线（临时同目录 `.mdx` 落盘后删除；`--emit-mdx` 可留底，单输入限定）。映射是确定性的形状升级，不达判据就回落正文：frontmatter 的 `title`/`summary` 与首个 H1 变成页眉，H2 变章节（纯文本表格所在章节会 `wide` 突破阅读柱），单元格为纯文本的表格升级为 `DataTable`、有序短列表变 `Flow`、任务列表变 `Checklist`、平行短列表变双列 `Definition` 卡片、引用块变 `Quote`、代码围栏变 `CodeBlock`、mermaid 围栏变 `<Mermaid>`、独立图片段变 `Figure`；其余块保真进入 `ScrollProse`。指向同目录 `.md` 的链接会改写为 `.html`。注意边界：原始 HTML 标签一律剥除只留文字（自动链接保留，`<img>` 标签与 `<key>` 这类占位符会被删除，`--plain` 也不例外）、HTML 注释删除、围栏外花括号转义、Setext 标题不识别、`$$` 公式与脚注由 GFM/正文排版呈现（公式不升 `<Math>`）。
+直转在内存里把 `.md` 包成 `scroll` 页面并走同一条校验/构建管线（临时同目录 `.mdx` 落盘后删除；`--emit-mdx` 可留底，单输入限定）。映射是确定性的形状升级，不达判据就回落正文：frontmatter 的 `title`/`summary` 与首个 H1 变成页眉，H2 变章节（纯文本表格所在章节会 `wide` 突破阅读柱），单元格为纯文本的表格升级为 `DataTable`、有序短列表变 `Flow`、任务列表变 `Checklist`、平行短列表变双列 `Definition` 卡片、引用块变 `Quote`、代码围栏变 `CodeBlock`、mermaid 围栏变 `<Mermaid>`、独立图片段变 `Figure`；其余块保真进入 `ScrollProse`。指向同目录 `.md` 的链接会改写为 `.html`。注意边界：原始 HTML 标签一律剥除只留文字（自动链接保留，`<img>` 标签与 `<key>` 这类占位符会被删除，`--plain` 也不例外）、HTML 注释删除、围栏外花括号转义、Setext 标题不识别、`$$` 公式与脚注由 GFM/正文排版呈现（公式不升 `<Math>`）。
 
 默认输出是输入文件同目录下的同名 `.html`。`create`、`guide` 和编译输出都会覆盖已有文件；需要保留旧文件时先换一个输出路径。
 

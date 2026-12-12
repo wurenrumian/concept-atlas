@@ -5,7 +5,7 @@
 | 想做什么 | 阅读 |
 | --- | --- |
 | 了解项目、安装并生成第一个页面 | [根 README](../README.md) |
-| 选择页面外壳（scroll）、编写语义 MDX、使用组件 | [FRAMEWORK.md](./FRAMEWORK.md) |
+| 页面结构、编写语义 MDX、使用组件 | [FRAMEWORK.md](./FRAMEWORK.md) |
 | 使用 CLI、处理图片与离线、配置外观、开发仓库 | [USAGE.md](./USAGE.md) |
 | 让 AI agent 生成 Dense Explain 页面 | [SKILL.md](../skills/dense-explain/SKILL.md) |
 | 查询组件 prop、数组形状与默认值 | [components.md](../skills/dense-explain/references/components.md) |
@@ -16,6 +16,6 @@
 ## 分工约定
 
 - 根 `README.md`：项目定位、安装、最小示例和文档入口。
-- `docs/FRAMEWORK.md`：内容作者视角，只讲外壳、组件语义、编写规则与校验。
+- `docs/FRAMEWORK.md`：内容作者视角，只讲页面结构、组件语义、编写规则与校验。
 - `docs/USAGE.md`：工具与仓库视角，只讲 CLI、资源、外观、开发、同步与发布。
 - `skills/`：agent 的执行入口与按需加载的参考，不重复项目开发文档。

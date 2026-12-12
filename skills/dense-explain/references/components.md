@@ -19,7 +19,7 @@
 
 | 当前任务 | 先搜索 |
 | --- | --- |
-| 选择页面外壳、搭建结构 | `ScrollDocument`、`ScrollHeader`、`ScrollSection`、`ScrollProse`、`ScrollGrid` |
+| 搭建页面结构 | `ScrollDocument`、`ScrollHeader`、`ScrollSection`、`ScrollProse`、`ScrollGrid` |
 | 定义、机制与上下文 | `Overview`、`Definition`、`Mechanism`、`Implementation`、`CodeBlock`、`Boundary`、`Example`、`Counterexample`、`Prerequisite`、`Input`、`Output`、`Glossary` |
 | 证据、判断与学习闭环 | `Evidence`、`Invariant`、`FailureMode`、`Tradeoff`、`Checklist`、`LearningObjectives`、`KeyQuestion`、`WorkedExample`、`Step`、`Quiz`、`KeyTakeaways` |
 | 来源、置信度与术语 | `Source`、`Confidence`、`LastReviewed`、`Term`、`Cite`、`References` |
@@ -31,7 +31,7 @@
 
 ## Props at a glance（props 速览）
 
-### 页面外壳与结构
+### 页面结构
 
 | 组件 | Props |
 | --- | --- |
